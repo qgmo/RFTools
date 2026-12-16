@@ -46,6 +46,11 @@ public class PacketGetAllReceivers implements IMessage {
             }
             TeleportDestinations destinations = TeleportDestinations.getDestinations(player.getEntityWorld());
             List<TeleportDestinationClientInfo> destinationList = new ArrayList<> (destinations.getValidDestinations(player.getEntityWorld(), null));
+            for (TeleportDestinationClientInfo info : destinationList) {
+                // The client translates the names in this list (the dimensions below): a name given by a player
+                // must not be taken for a text to translate
+                info.setName(LocText.strip(info.getName()));
+            }
             addDimensions(destinationList);
             addRfToolsDimensions(player.getEntityWorld(), destinationList);
             PacketAllReceiversReady msg = new PacketAllReceiversReady(destinationList);

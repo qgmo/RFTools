@@ -46,13 +46,8 @@ public class GuiLoc {
     }
 
     private static String formatOrKey(String key, Object[] args) {
-        int or = key.indexOf(LocText.OR);
-        if (or >= 0) {
-            // Key with a text to show if there is no translation
-            String realKey = key.substring(0, or);
-            return I18n.hasKey(realKey) ? I18n.format(realKey, args) : key.substring(or + 1);
-        }
-        return I18n.format(key, args);
+        // Never I18n.format a key that is not known: see LocText.translate
+        return LocText.translate(key, args, I18n::hasKey, (k, a) -> I18n.format(k, a));
     }
 
     /**

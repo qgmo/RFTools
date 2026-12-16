@@ -3,6 +3,7 @@ package mcjty.rftools.varia;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.function.BiFunction;
+import java.util.function.Predicate;
 
 /**
  * Texts that are made on the server but are shown by the client (hud log, status lines, names of
@@ -24,6 +25,15 @@ public class LocText {
 
     /** Parts nested deeper than this are not translated */
     public static final int MAX_DEPTH = 6;
+
+    /**
+     * Longer texts are not translated, only the control characters are removed. The texts that the server
+     * makes are far shorter, and the work to find the parts grows with the square of the length
+     */
+    public static final int MAX_DECODE_LENGTH = 1024;
+
+    /** Only keys of this mod are translated: every key the server sends has this in it */
+    public static final String KEY_MARK = ".rftools.";
 
     /**
      * Make the string for a translated text. The arguments are converted with String.valueOf and may
@@ -88,10 +98,47 @@ public class LocText {
      * arguments. A part that is not correctly closed is copied as it is, without the control characters
      */
     public static String decode(String text, BiFunction<String, Object[], String> translator) {
-        if (text == null || (text.indexOf(START) < 0 && text.indexOf(SEP) < 0 && text.indexOf(END) < 0)) {
+        if (text == null || (text.indexOf(START) < 0 && text.indexOf(SEP) < 0 && text.indexOf(END) < 0 && text.indexOf(OR) < 0)) {
             return text;
         }
+        if (text.length() > MAX_DECODE_LENGTH) {
+            return strip(text);
+        }
         return decode(text, translator, 0);
+    }
+
+    /**
+     * Translate one part on the client: 'hasKey' tells if the client has a translation for a key and
+     * 'format' formats that translation with the arguments.
+     * <p>
+     * The key and the arguments come over the network and a player can get them there (a name with the
+     * control characters in it, set with a modified client). So a key is only formatted when it is a key of
+     * this mod that the client really has: a text that is not a known key is shown as it is and is never
+     * used as a format string. (Minecraft formats a missing key itself, with String.format: a key like
+     * "%999999999s" would use up the memory of every client that gets to see it.)
+     */
+    public static String translate(String key, Object[] args, Predicate<String> hasKey, BiFunction<String, Object[], String> format) {
+        int or = key.indexOf(OR);
+        if (or >= 0) {
+            // Key with a text to show if there is no translation
+            String realKey = key.substring(0, or);
+            return isKnown(realKey, hasKey) ? format.apply(realKey, args) : key.substring(or + 1);
+        }
+        if (isKnown(key, hasKey)) {
+            return format.apply(key, args);
+        }
+        if (args == null || args.length == 0) {
+            return key;
+        }
+        StringBuilder builder = new StringBuilder(key);
+        for (Object arg : args) {
+            builder.append(' ').append(arg);
+        }
+        return builder.toString();
+    }
+
+    private static boolean isKnown(String key, Predicate<String> hasKey) {
+        return key.contains(KEY_MARK) && hasKey.test(key);
     }
 
     private static String decode(String text, BiFunction<String, Object[], String> translator, int depth) {
@@ -100,7 +147,7 @@ public class LocText {
         while (i < text.length()) {
             char c = text.charAt(i);
             if (c != START) {
-                if (c != SEP && c != END) {
+                if (c != SEP && c != END && c != OR) {
                     result.append(c);
                 }
                 i++;

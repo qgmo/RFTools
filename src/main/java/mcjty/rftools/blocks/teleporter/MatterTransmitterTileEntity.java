@@ -143,7 +143,8 @@ public class MatterTransmitterTileEntity extends GenericEnergyReceiverTileEntity
         switch (index) {
             case 0: return Integer.toString(destination.getDimension());
             case 1: return destination.getCoordinate().toString();
-            case 2: return destination.getName();
+            // The name is given by a player: it must not be taken for a text to translate (LocText)
+            case 2: return LocText.strip(destination.getName());
         }
         return null;
     }

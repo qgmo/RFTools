@@ -131,4 +131,105 @@ class LocTextTest {
     void emptyListStaysEmpty() {
         assertEquals(Collections.emptyList(), LocText.decodeLines(Collections.emptyList(), SHOW));
     }
+
+    // ---- texts that a player can get into a translated field (a name with control characters) ----
+
+    private static final java.util.Map<String, String> CLIENT_LANG = new java.util.HashMap<>();
+
+    static {
+        CLIENT_LANG.put("gui.rftools.name_dimension_s_s", "%s（维度 %s）");
+        CLIENT_LANG.put("screen.rftools.not_dialed", "<未拨号>");
+        CLIENT_LANG.put("gui.rftools.dim.overworld", "主世界");
+        CLIENT_LANG.put("item.other.name", "别的模组 %s");
+    }
+
+    // What Minecraft does: a key without translation is formatted itself (Locale.formatMessage)
+    private static String minecraftFormat(String key, Object[] args) {
+        String pattern = CLIENT_LANG.getOrDefault(key, key);
+        try {
+            return String.format(pattern, args);
+        } catch (java.util.IllegalFormatException e) {
+            return "Format error: " + pattern;
+        }
+    }
+
+    private static final int[] formatCalls = new int[1];
+
+    private static final BiFunction<String, Object[], String> CLIENT = (key, args) ->
+            LocText.translate(key, args, CLIENT_LANG::containsKey, (k, a) -> {
+                formatCalls[0]++;
+                return minecraftFormat(k, a);
+            });
+
+    @Test
+    void knownKeyIsFormatted() {
+        assertEquals("基地（维度 0）", LocText.decode(LocText.of("gui.rftools.name_dimension_s_s", "基地", 0), CLIENT));
+        assertEquals("<未拨号>", LocText.decode(LocText.of("screen.rftools.not_dialed"), CLIENT));
+    }
+
+    @Test
+    void unknownKeyIsNeverUsedAsFormatString() {
+        // A receiver named like this (with a modified client) would make String.format build a text of
+        // a thousand million spaces on every client that draws the name
+        String name = LocText.START + "%1$999999999s" + LocText.SEP + "x" + LocText.END;
+        formatCalls[0] = 0;
+        String shown = LocText.decode(name, CLIENT);
+        assertEquals(0, formatCalls[0], "an unknown key must not be formatted");
+        assertEquals("%1$999999999s x", shown);
+
+        // Also not when it looks like one of our keys
+        name = LocText.START + "hud.rftools.%1$999999999s" + LocText.SEP + "x" + LocText.END;
+        shown = LocText.decode(name, CLIENT);
+        assertEquals(0, formatCalls[0]);
+        assertEquals("hud.rftools.%1$999999999s x", shown);
+    }
+
+    @Test
+    void keysOfOthersAreNotTranslated() {
+        formatCalls[0] = 0;
+        assertEquals("item.other.name x", LocText.decode(LocText.of("item.other.name", "x"), CLIENT));
+        assertEquals(0, formatCalls[0]);
+    }
+
+    @Test
+    void wrongArgumentsDoNotFail() {
+        // Too few and too many arguments, and arguments with a percent sign
+        assertEquals("Format error: %s（维度 %s）", LocText.decode(LocText.of("gui.rftools.name_dimension_s_s"), CLIENT));
+        assertEquals("a（维度 b）", LocText.decode(LocText.of("gui.rftools.name_dimension_s_s", "a", "b", "c"), CLIENT));
+        assertEquals("100%s%d（维度 %n）", LocText.decode(LocText.of("gui.rftools.name_dimension_s_s", "100%s%d", "%n"), CLIENT));
+    }
+
+    @Test
+    void fallbackOfUnknownKeyIsNotFormatted() {
+        formatCalls[0] = 0;
+        assertEquals("%999999999s (7)", LocText.decode(LocText.orElse("gui.rftools.dim.nosuch", "%999999999s") + " (7)", CLIENT));
+        assertEquals(0, formatCalls[0]);
+        assertEquals("主世界 (0)", LocText.decode(LocText.orElse("gui.rftools.dim.overworld", "overworld") + " (0)", CLIENT));
+    }
+
+    @Test
+    void strippedNameIsShownAsItIs() {
+        // What the server does with the name of a receiver before it goes into a translated field
+        String name = LocText.START + "%1$999999999s" + LocText.SEP + "x" + LocText.END;
+        assertEquals("%1$999999999sx（维度 3）", LocText.decode(LocText.of("gui.rftools.name_dimension_s_s", LocText.strip(name), 3), CLIENT));
+        assertEquals("%1$999999999sx", LocText.decode(LocText.strip(name), CLIENT));
+    }
+
+    @Test
+    void tooLongTextIsNotTranslated() {
+        StringBuilder builder = new StringBuilder();
+        while (builder.length() <= LocText.MAX_DECODE_LENGTH) {
+            builder.append(LocText.START);
+        }
+        builder.append(LocText.of("screen.rftools.not_dialed"));
+        formatCalls[0] = 0;
+        assertEquals("screen.rftools.not_dialed", LocText.decode(builder.toString(), CLIENT));
+        assertEquals(0, formatCalls[0]);
+    }
+
+    @Test
+    void strayControlCharactersAreRemoved() {
+        assertEquals("ab", LocText.decode("a" + LocText.OR + "b", CLIENT));
+        assertEquals("abc", LocText.decode("a" + LocText.SEP + "b" + LocText.END + "c", CLIENT));
+    }
 }

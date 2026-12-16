@@ -45,8 +45,15 @@ public class LocatorTileEntity extends GenericEnergyReceiverTileEntity implement
     @Override
     public mcjty.lib.bindings.IValue<?>[] getValues() {
         return new mcjty.lib.bindings.IValue[] {
-                new mcjty.lib.bindings.DefaultValue<>(VALUE_RSMODE, this::getRSModeInt, this::setRSModeInt),
+                new mcjty.lib.bindings.DefaultValue<>(VALUE_RSMODE, this::getRSModeInt, this::setRSModeChecked),
         };
+    }
+
+    // The value comes from a packet and McJtyLib uses it as an index without checking it
+    private void setRSModeChecked(Integer mode) {
+        if (mode != null && mode >= 0 && mode < mcjty.lib.varia.RedstoneMode.values().length) {
+            setRSModeInt(mode);
+        }
     }
 
     public static final Key<String> PARAM_HOSTILE_TYPE = new Key<>("hostile", Type.STRING);

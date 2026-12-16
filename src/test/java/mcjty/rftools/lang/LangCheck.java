@@ -43,6 +43,11 @@ public class LangCheck {
     private static final Pattern GUI_TEXTS = Pattern.compile("^\\s*(text|tooltips)\\((.*)\\)\\s*$");
     private static final Pattern GUI_CHOICE = Pattern.compile("^\\s*choice\\('([^']*)'\\).*$");
     private static final Pattern QUOTED = Pattern.compile("'([^']*)'");
+    // A widget with its text as second argument: button('name','text') {
+    private static final Pattern GUI_WIDGET_TEXT = Pattern.compile("^\\s*(button|label|togglebutton)\\('[^']*','([^']*)'\\)\\s*\\{?\\s*$");
+    // The tags of the machine information (IMachineInformation), shown by the machine information screen module
+    private static final Pattern TAG_ARRAY = Pattern.compile("String\\[\\]\\s+(TAGS|TAG_DESCRIPTIONS)\\s*=\\s*new\\s+String\\[\\]\\s*\\{(.*?)\\};", Pattern.DOTALL);
+    private static final Pattern JAVA_STRING = Pattern.compile("\"((?:[^\"\\\\]|\\\\.)*)\"");
 
     public final Map<String, List<String>> missing = new LinkedHashMap<>();
     public final Map<String, List<String>> extra = new LinkedHashMap<>();
@@ -52,6 +57,7 @@ public class LangCheck {
     public final List<String> unknownKeys = new ArrayList<>();
     public final List<String> guiProblems = new ArrayList<>();
     public final List<String> unusedAllowed = new ArrayList<>();
+    public final List<String> fileProblems = new ArrayList<>();
     public int englishKeys;
     public int usedKeys;
 
@@ -150,6 +156,7 @@ public class LangCheck {
         try (Stream<Path> files = Files.walk(javaDir)) {
             for (Path file : files.filter(p -> p.toString().endsWith(".java")).collect(Collectors.toList())) {
                 String source = new String(Files.readAllBytes(file), StandardCharsets.UTF_8);
+                checkMachineInformation(javaDir.relativize(file).toString(), source, english);
                 Matcher m = KEY_LITERAL.matcher(source);
                 while (m.find()) {
                     // A literal followed by + is the first part of a key that is made at runtime
@@ -169,6 +176,72 @@ public class LangCheck {
             }
         }
         usedKeys += used.size();
+    }
+
+    /**
+     * The tag names and descriptions of the machine information are English in the source. The machine
+     * information screen module shows them as choices (gui.rftools.choice.monitortag.[tag]) with a tooltip
+     * (gui.rftools.en.[description])
+     */
+    public void checkMachineInformation(String file, String source, Map<String, String> english) {
+        Matcher m = TAG_ARRAY.matcher(source);
+        while (m.find()) {
+            boolean tags = "TAGS".equals(m.group(1));
+            Matcher q = JAVA_STRING.matcher(m.group(2));
+            while (q.find()) {
+                String text = q.group(1);
+                String key = tags ? "gui.rftools.choice.monitortag." + choiceKey(text) : "gui.rftools.en." + choiceKey(text.replaceAll("§.", ""));
+                usedKeys++;
+                if (!english.containsKey(key)) {
+                    unknownKeys.add(file + ": " + key + " (machine information '" + text + "')");
+                }
+            }
+        }
+    }
+
+    /**
+     * A lang file must be UTF-8 without BOM, start with #PARSE_ESCAPES (without it \\n and values of several
+     * lines are broken) and have every key only once (Properties silently keeps the last one)
+     */
+    public void checkLangFile(String name, byte[] content) {
+        if (content.length >= 3 && (content[0] & 0xff) == 0xef && (content[1] & 0xff) == 0xbb && (content[2] & 0xff) == 0xbf) {
+            fileProblems.add(name + ": starts with a BOM");
+        }
+        String text = new String(content, StandardCharsets.UTF_8);
+        if (!java.util.Arrays.equals(text.getBytes(StandardCharsets.UTF_8), content)) {
+            fileProblems.add(name + ": is not valid UTF-8");
+        }
+        if (text.indexOf('\r') >= 0) {
+            fileProblems.add(name + ": has carriage returns");
+        }
+        String[] lines = text.split("\n", -1);
+        if (!"#PARSE_ESCAPES".equals(lines[0])) {
+            fileProblems.add(name + ": the first line is not #PARSE_ESCAPES");
+        }
+        Set<String> keys = new TreeSet<>();
+        boolean continued = false;
+        for (String line : lines) {
+            boolean isContinuation = continued;
+            // An odd number of backslashes at the end: the value goes on at the next line
+            int backslashes = 0;
+            while (backslashes < line.length() && line.charAt(line.length() - 1 - backslashes) == '\\') {
+                backslashes++;
+            }
+            continued = backslashes % 2 == 1;
+            String trimmed = line.replace("\ufeff", "").trim();
+            if (isContinuation || trimmed.isEmpty() || trimmed.startsWith("#") || trimmed.startsWith("!")) {
+                continue;
+            }
+            int eq = trimmed.indexOf('=');
+            if (eq < 0) {
+                fileProblems.add(name + ": line without '=': " + trimmed);
+                continue;
+            }
+            String key = trimmed.substring(0, eq).trim();
+            if (!keys.add(key)) {
+                fileProblems.add(name + ": key " + key + " is there more than once");
+            }
+        }
     }
 
     /**
@@ -192,6 +265,13 @@ public class LangCheck {
                     widgetType = widget.group(1);
                     widgetName = widget.group(2);
                     widgetDepth = depth;
+                }
+                Matcher widgetText = GUI_WIDGET_TEXT.matcher(line);
+                if (widgetText.matches() && hasLetters(widgetText.group(2))) {
+                    usedKeys++;
+                    if (!english.containsKey(widgetText.group(2))) {
+                        guiProblems.add(name + ": text '" + widgetText.group(2) + "' of a " + widgetText.group(1) + " is not a lang key");
+                    }
                 }
                 Matcher texts = GUI_TEXTS.matcher(line);
                 if (texts.matches()) {
@@ -237,7 +317,7 @@ public class LangCheck {
     }
 
     public int problems() {
-        int count = unknownKeys.size() + guiProblems.size() + unusedAllowed.size();
+        int count = unknownKeys.size() + guiProblems.size() + unusedAllowed.size() + fileProblems.size();
         for (String language : missing.keySet()) {
             count += missing.get(language).size() + extra.get(language).size() + sameAsEnglish.get(language).size() + placeholders.get(language).size();
         }
@@ -260,6 +340,7 @@ public class LangCheck {
         section(b, "keys used in the Java sources that are not in en_us", unknownKeys);
         section(b, "problems in the .gui files", guiProblems);
         section(b, "entries of lang-same-as-english.txt that are not needed", unusedAllowed);
+        section(b, "problems with the lang files themselves (encoding, first line, double keys)", fileProblems);
         b.append("\ntotal problems: ").append(problems()).append("\n");
         return b.toString();
     }
@@ -305,6 +386,10 @@ public class LangCheck {
         check.checkTranslations(english, translations, allowed);
         check.checkSources(projectDir.toPath().resolve("src/main/java"), english);
         check.checkGuiFiles(assets.resolve("gui"), english);
+        check.checkLangFile("en_us.lang", Files.readAllBytes(assets.resolve("lang/en_us.lang")));
+        for (String language : TRANSLATIONS) {
+            check.checkLangFile(language + ".lang", Files.readAllBytes(assets.resolve("lang/" + language + ".lang")));
+        }
         return check;
     }
 }

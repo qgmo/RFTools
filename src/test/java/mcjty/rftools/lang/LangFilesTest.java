@@ -84,4 +84,35 @@ class LangFilesTest {
         assertEquals(Collections.singletonList("d"), check.sameAllowed.get("zh"));
         assertEquals(4, check.problems());
     }
+
+    @Test
+    void problemsOfTheFilesAreFound() {
+        LangCheck check = new LangCheck();
+        check.checkLangFile("good", "#PARSE_ESCAPES\n\n# comment\na=1\nb=x \\\n    a=continued\nc=3\n".getBytes(StandardCharsets.UTF_8));
+        assertEquals(Collections.emptyList(), check.fileProblems);
+        check.checkLangFile("double", "#PARSE_ESCAPES\na=1\nb=2\na=3\n".getBytes(StandardCharsets.UTF_8));
+        check.checkLangFile("first", "a=1\n".getBytes(StandardCharsets.UTF_8));
+        check.checkLangFile("bom", "\ufeff#PARSE_ESCAPES\na=1\n".getBytes(StandardCharsets.UTF_8));
+        check.checkLangFile("latin", new byte[]{'#', 'P', 'A', 'R', 'S', 'E', '_', 'E', 'S', 'C', 'A', 'P', 'E', 'S', '\n', 'a', '=', (byte) 0xe9, '\n'});
+        assertEquals(Arrays.asList(
+                "double: key a is there more than once",
+                "first: the first line is not #PARSE_ESCAPES",
+                "bom: starts with a BOM",
+                "bom: the first line is not #PARSE_ESCAPES",
+                "latin: is not valid UTF-8"), check.fileProblems);
+        assertEquals(5, check.problems());
+    }
+
+    @Test
+    void machineInformationAndWidgetTextsAreChecked() throws Exception {
+        Map<String, String> english = new HashMap<>();
+        english.put("gui.rftools.choice.monitortag.dim", "dim");
+        english.put("gui.rftools.en.the_dimension", "The dimension");
+        LangCheck check = new LangCheck();
+        check.checkMachineInformation("A.java", "private static final String[] TAGS = new String[]{\"dim\", \"coord\"};\n"
+                + "    private static final String[] TAG_DESCRIPTIONS = new String[] {\n \"The dimension\", \"The coordinate\"};", english);
+        assertEquals(Arrays.asList(
+                "A.java: gui.rftools.choice.monitortag.coord (machine information 'coord')",
+                "A.java: gui.rftools.en.the_coordinate (machine information 'The coordinate')"), check.unknownKeys);
+    }
 }

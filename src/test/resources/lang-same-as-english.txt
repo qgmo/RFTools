@@ -1,0 +1,13 @@
+# Keys whose translation (zh_cn, zh_tw) is meant to be the same as the English text.
+# LangFilesTest fails on any other identical translation, and on entries here that are not needed.
+
+# coordinates and argument names that are typed as they are
+commands.rftools.args.x_y
+gui.rftools.choice.x
+gui.rftools.choice.y
+gui.rftools.choice.z
+
+# units and abbreviations that the players of the pack know in this form
+gui.rftools.choice.nbt
+gui.rftools.s_rf
+hud.rftools.rf_per_tick

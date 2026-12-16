@@ -2,7 +2,7 @@
 {
   "modid": "rftools",
   "name": "RFTools",
-  "description": "RedFlux tools",
+  "description": "RedFlux tools。RF 工具：存储、传送、屏幕、建造机等使用 RF 的机器与工具（悠然服务器修改版，含汉化）",
   "version": "${version}",
   "mcversion": "${mcversion}",
   "url": "",

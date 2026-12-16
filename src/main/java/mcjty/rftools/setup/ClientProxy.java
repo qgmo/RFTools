@@ -44,6 +44,7 @@ public class ClientProxy extends DefaultClientProxy {
         ModelLoaderRegistry.registerLoader(new BakedModelLoader());
         ClientCommandHandler.registerCommands();
         GuiLoc.registerWidgets();
+        MinecraftForge.EVENT_BUS.register(new mcjty.rftools.client.McJtyLibLoc());
     }
 
     @Override

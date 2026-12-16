@@ -71,7 +71,8 @@ public class GenericItemSorter implements ItemSorter {
                 }
             }
             String displayName = object.getKey().getDisplayName();
-            if (displayName.contains("Ingot")) {
+            // The name is in the language of the client
+            if (displayName.contains("Ingot") || displayName.contains("\u952d") || displayName.contains("\u9320")) {
                 return "Ingots";
             }
             return "Unknown";

@@ -119,12 +119,12 @@ public class GuiComposer extends GenericGuiContainer<ComposerTileEntity> impleme
 
         Panel sidePanel = new Panel(mc, this).setLayout(new PositionalLayout()).setBackground(sideBackground);
         String[] tt = GuiLoc.lines("gui.rftools.composer.view_help");
-        sidePanel.addChild(new Label(mc, this).setText("E").setColor(0xffff0000).setTooltips(tt).setLayoutHint(5, 175, 15, 15));
-        sidePanel.addChild(new Label(mc, this).setText("W").setColor(0xffff0000).setTooltips(tt).setLayoutHint(40, 175, 15, 15));
-        sidePanel.addChild(new Label(mc, this).setText("U").setColor(0xff00bb00).setTooltips(tt).setLayoutHint(5, 190, 15, 15));
-        sidePanel.addChild(new Label(mc, this).setText("D").setColor(0xff00bb00).setTooltips(tt).setLayoutHint(40, 190, 15, 15));
-        sidePanel.addChild(new Label(mc, this).setText("N").setColor(0xff0000ff).setTooltips(tt).setLayoutHint(5, 205, 15, 15));
-        sidePanel.addChild(new Label(mc, this).setText("S").setColor(0xff0000ff).setTooltips(tt).setLayoutHint(40, 205, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.e")).setColor(0xffff0000).setTooltips(tt).setLayoutHint(5, 175, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.w")).setColor(0xffff0000).setTooltips(tt).setLayoutHint(40, 175, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.u")).setColor(0xff00bb00).setTooltips(tt).setLayoutHint(5, 190, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.d")).setColor(0xff00bb00).setTooltips(tt).setLayoutHint(40, 190, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.n")).setColor(0xff0000ff).setTooltips(tt).setLayoutHint(5, 205, 15, 15));
+        sidePanel.addChild(new Label(mc, this).setText(I18n.format("gui.rftools.dir.s")).setColor(0xff0000ff).setTooltips(tt).setLayoutHint(40, 205, 15, 15));
 
         for (int i = 0; i < ComposerTileEntity.SLOT_COUNT ; i++) {
             ToggleButton flip = new ToggleButton(mc, this).setText(I18n.format("gui.rftools.common.flip")).setCheckMarker(true).setLayoutHint(new PositionalLayout.PositionalHint(6, 7 + i*18, 35, 16));

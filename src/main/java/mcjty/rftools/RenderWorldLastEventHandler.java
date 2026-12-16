@@ -1,5 +1,6 @@
 package mcjty.rftools;
 
+import net.minecraft.client.resources.I18n;
 import mcjty.lib.api.information.IMachineInformation;
 import mcjty.lib.api.smartwrench.SmartWrenchMode;
 import mcjty.lib.client.BlockOutlineRenderer;
@@ -185,8 +186,8 @@ public class RenderWorldLastEventHandler {
                 BlockPos pos = entry.getKey();
                 List<String> log = new ArrayList<>();
                 MachineInfo info = entry.getValue();
-                log.add(TextFormatting.BLUE + "RF:  " + TextFormatting.WHITE + info.getEnergy());
-                log.add(TextFormatting.BLUE + "Max: " + TextFormatting.WHITE + info.getMaxEnergy());
+                log.add(TextFormatting.BLUE + I18n.format("hud.rftools.monitor.rf") + " " + TextFormatting.WHITE + info.getEnergy());
+                log.add(TextFormatting.BLUE + I18n.format("hud.rftools.monitor.max") + " " + TextFormatting.WHITE + info.getMaxEnergy());
                 if (info.getEnergyPerTick() != null) {
                     TileEntity te = player.getEntityWorld().getTileEntity(pos);
                     String unit = "";

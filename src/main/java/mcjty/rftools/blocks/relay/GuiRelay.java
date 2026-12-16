@@ -76,7 +76,7 @@ public class GuiRelay extends GenericGuiContainer<RelayTileEntity> {
 
     private Panel createSidePanel(int side) {
         String labelText = String.valueOf(RelayTileEntity.DUNSWEI.charAt(side));
-        Label label = new Label(mc, this).setText(labelText).setTooltips(I18n.format(tooltips[side]));
+        Label label = new Label(mc, this).setText(I18n.format("gui.rftools.relay.side_letter." + labelText.toLowerCase(java.util.Locale.ROOT))).setTooltips(I18n.format(tooltips[side]));
         label.setDesiredWidth(14).setDesiredHeight(14);
         return new Panel(mc, this).setLayout(new HorizontalLayout().setHorizontalMargin(1)).
                 addChild(label).
@@ -109,7 +109,7 @@ public class GuiRelay extends GenericGuiContainer<RelayTileEntity> {
             inputOutput.setCurrentChoice("Output");
         }
         inputOutputs.put(key, inputOutput);
-        TextField energyField = new TextField(mc, this).setTooltips(GuiLoc.lines("gui.rftools.amount_of_rf_to_input_output_when_redstone", redstoneState)).
+        TextField energyField = new TextField(mc, this).setTooltips(GuiLoc.lines("gui.rftools.amount_of_rf_to_input_output_when_redstone", GuiLoc.choice(redstoneState))).
                 setDesiredWidth(42).setDesiredHeight(14).
                 addTextEvent((parent, newText) -> adjustEnergy((TextField) parent, 0));
         energyField.setText(String.valueOf(rf));

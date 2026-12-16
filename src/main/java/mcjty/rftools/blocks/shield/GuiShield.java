@@ -128,7 +128,7 @@ public class GuiShield extends GenericGuiContainer<ShieldTEBase> {
                 .setTooltips(GuiLoc.lines("gui.rftools.common.color_for_the_shield"))
                 .setLayoutHint(25, 177, 30, 16);
 
-        ToggleButton light = new ToggleButton(mc, this).setName("light").setCheckMarker(true).setText("L").setTooltips(GuiLoc.lines("gui.rftools.common.if_pressed_light_is_blocked_by_the_shield"))
+        ToggleButton light = new ToggleButton(mc, this).setName("light").setCheckMarker(true).setText(I18n.format("gui.rftools.btn.light")).setTooltips(GuiLoc.lines("gui.rftools.common.if_pressed_light_is_blocked_by_the_shield"))
                 .setLayoutHint(56, 177, 23, 16);
 
         player = new TextField(mc, this).setTooltips(GuiLoc.lines("gui.rftools.common.optional_player_name")).setLayoutHint(170, 44, 80, 14);
@@ -237,7 +237,7 @@ public class GuiShield extends GenericGuiContainer<ShieldTEBase> {
                     n = I18n.format("gui.rftools.shield.player_s", playerFilter.getName());
                 }
             } else {
-                n = filter.getFilterName();
+                n = GuiLoc.choice(filter.getFilterName());
             }
             Panel panel = new Panel(mc, this).setLayout(new HorizontalLayout());
             panel.addChild(new Label(mc, this).setText(n).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setDesiredWidth(85));
@@ -253,7 +253,7 @@ public class GuiShield extends GenericGuiContainer<ShieldTEBase> {
             } else {
                 actionName = ACTION_PASS;
             }
-            panel.addChild(new Label(mc, this).setText(actionName).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT));
+            panel.addChild(new Label(mc, this).setText(GuiLoc.choice(actionName)).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT));
             filterList.addChild(panel);
         }
     }

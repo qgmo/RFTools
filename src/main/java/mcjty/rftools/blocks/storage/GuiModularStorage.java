@@ -137,7 +137,7 @@ public class GuiModularStorage extends GenericGuiContainer<ModularStorageTileEnt
         cycleButton = new Button(mc, this)
                 .setName("cycle")
                 .setChannel("cycle")
-                .setText("C").setTooltips(GuiLoc.lines("gui.rftools.cycle_to_the_next_storage_module")).setLayoutHint(new PositionalLayout.PositionalHint(5, ySize - 23, 16, 16));
+                .setText(I18n.format("gui.rftools.btn.cycle")).setTooltips(GuiLoc.lines("gui.rftools.cycle_to_the_next_storage_module")).setLayoutHint(new PositionalLayout.PositionalHint(5, ySize - 23, 16, 16));
 
         Panel toplevel = new Panel(mc, this).setLayout(new PositionalLayout()).addChild(itemList).addChild(slider)
                 .addChild(modePanel)
@@ -216,7 +216,7 @@ public class GuiModularStorage extends GenericGuiContainer<ModularStorageTileEnt
         compactButton = new Button(mc, this)
                 .setName("compact")
                 .setChannel("compact")
-                .setLayoutHint(4, 39, 12, 12).setText("z").setTooltips(GuiLoc.lines("gui.rftools.compact_equal_stacks"));
+                .setLayoutHint(4, 39, 12, 12).setText(I18n.format("gui.rftools.btn.compact")).setTooltips(GuiLoc.lines("gui.rftools.compact_equal_stacks"));
 
         if (tileEntity != null) {
             filter.setText(ModularStorageConfiguration.clearSearchOnOpen.get() ? "" : tileEntity.getFilter());
@@ -483,7 +483,7 @@ public class GuiModularStorage extends GenericGuiContainer<ModularStorageTileEnt
         Pair<ItemStack, Integer> prevItem = null;
         for (Pair<ItemStack, Integer> item : items) {
             currentPos = addItemToList(item.getKey(), itemList, currentPos, numcolumns, labelWidth, spacing, item.getValue(),
-                    dogroups && (prevItem == null || !itemSorter.isSameGroup(prevItem, item)), itemSorter.getGroupName(item));
+                    dogroups && (prevItem == null || !itemSorter.isSameGroup(prevItem, item)), GuiLoc.group(itemSorter.getGroupName(item)));
             prevItem = item;
         }
 

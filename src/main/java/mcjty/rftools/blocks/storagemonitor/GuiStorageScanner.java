@@ -97,15 +97,15 @@ public class GuiStorageScanner extends GenericGuiContainer<StorageScannerTileEnt
         energyBar = new EnergyBar(mc, this).setFilledRectThickness(1).setVertical().setDesiredWidth(10).setDesiredHeight(50).setMaxValue(maxEnergyStored).setShowText(false);
         energyBar.setValue(GenericEnergyStorageTileEntity.getCurrentRF());
 
-        openViewButton = new ToggleButton(mc, this).setCheckMarker(false).setText("V")
+        openViewButton = new ToggleButton(mc, this).setCheckMarker(false).setText(I18n.format("gui.rftools.btn.wide_view"))
                 .setTooltips(GuiLoc.lines("gui.rftools.toggle_wide_storage_list"));
         openViewButton.setPressed(tileEntity.isOpenWideView());
         openViewButton.addButtonEvent(widget -> toggleView());
-        upButton = new Button(mc, this).setChannel("up").setText("U").setTooltips(GuiLoc.lines("gui.rftools.move_inventory_up"));
-        topButton = new Button(mc, this).setChannel("top").setText("T").setTooltips(GuiLoc.lines("gui.rftools.move_inventory_to_the_top"));
-        downButton = new Button(mc, this).setChannel("down").setText("D").setTooltips(GuiLoc.lines("gui.rftools.move_inventory_down"));
-        bottomButton = new Button(mc, this).setChannel("bottom").setText("B").setTooltips(GuiLoc.lines("gui.rftools.move_inventory_to_the_bottom"));
-        removeButton = new Button(mc, this).setChannel("remove").setText("R").setTooltips(GuiLoc.lines("gui.rftools.remove_inventory_from_list"));
+        upButton = new Button(mc, this).setChannel("up").setText(I18n.format("gui.rftools.btn.move_up")).setTooltips(GuiLoc.lines("gui.rftools.move_inventory_up"));
+        topButton = new Button(mc, this).setChannel("top").setText(I18n.format("gui.rftools.btn.move_top")).setTooltips(GuiLoc.lines("gui.rftools.move_inventory_to_the_top"));
+        downButton = new Button(mc, this).setChannel("down").setText(I18n.format("gui.rftools.btn.move_down")).setTooltips(GuiLoc.lines("gui.rftools.move_inventory_down"));
+        bottomButton = new Button(mc, this).setChannel("bottom").setText(I18n.format("gui.rftools.btn.move_bottom")).setTooltips(GuiLoc.lines("gui.rftools.move_inventory_to_the_bottom"));
+        removeButton = new Button(mc, this).setChannel("remove").setText(I18n.format("gui.rftools.btn.remove")).setTooltips(GuiLoc.lines("gui.rftools.remove_inventory_from_list"));
 
         Panel energyPanel = new Panel(mc, this).setLayout(new VerticalLayout().setVerticalMargin(0).setSpacing(1))
                 .setDesiredWidth(10);

@@ -1,5 +1,7 @@
 package mcjty.rftools.items.modifier;
 
+import mcjty.rftools.client.GuiLoc;
+
 import mcjty.lib.gui.GenericGuiContainer;
 import mcjty.lib.tileentity.GenericTileEntity;
 import mcjty.lib.gui.Window;
@@ -121,7 +123,7 @@ public class GuiModifier extends GenericGuiContainer<GenericTileEntity> {
             ModifierFilterOperation op = modifier.getOp();
             Panel panel = new Panel(mc, this).setLayout(new PositionalLayout()).setDesiredHeight(18).setDesiredWidth(150);
             panel.addChild(new BlockRender(mc, this).setLayoutHint(1, 0, 18, 18).setRenderItem(stackIn));
-            panel.addChild(new Label(mc, this).setText(type.getCode() + " -> " + op.getCode())
+            panel.addChild(new Label(mc, this).setText(GuiLoc.choice(type.getCode()) + " -> " + GuiLoc.choice(op.getCode()))
                     .setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT)
                     .setLayoutHint(22, 0, 100, 18));
             panel.addChild(new BlockRender(mc, this).setLayoutHint(130, 0, 18, 18).setRenderItem(stackOut));

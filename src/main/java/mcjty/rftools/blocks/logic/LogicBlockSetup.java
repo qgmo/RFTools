@@ -54,8 +54,8 @@ public class LogicBlockSetup {
                 .info("message.rftools.shiftmessage")
                 .infoExtended("message.rftools.sequencer")
                 .infoExtendedParameter(ItemStackTools.intGetter("delay", 0))
-                .infoExtendedParameter(stack -> ItemStackTools.mapTag(stack, compound -> SequencerMode.values()[compound.getInteger("mode")].getDescription(), "<none>"))
-                .infoExtendedParameter(stack -> ItemStackTools.mapTag(stack, compound -> Long.toHexString(compound.getLong("bits")), "<unset>"))
+                .infoExtendedParameter(stack -> ItemStackTools.mapTag(stack, compound -> mcjty.rftools.client.GuiLoc.choice(SequencerMode.values()[compound.getInteger("mode")].getDescription()), net.minecraft.client.resources.I18n.format("tooltip.rftools.none")))
+                .infoExtendedParameter(stack -> ItemStackTools.mapTag(stack, compound -> Long.toHexString(compound.getLong("bits")), net.minecraft.client.resources.I18n.format("tooltip.rftools.unset")))
                 .build();
         counterBlock = ModBlocks.logicFactory.<CounterTileEntity> builder("counter_block")
                 .tileEntityClass(CounterTileEntity.class)

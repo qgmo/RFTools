@@ -136,7 +136,7 @@ public class GuiDevelopersDelight extends GuiScreen {
     }
 
     private ToggleButton createToggleButton(final String pagename) {
-        ToggleButton toggleButton = new ToggleButton(mc, this).setText(pagename).addButtonEvent(parent -> {
+        ToggleButton toggleButton = new ToggleButton(mc, this).setText(GuiLoc.choice(pagename)).addButtonEvent(parent -> {
             ToggleButton tb = (ToggleButton) parent;
             if (tb.isPressed()) {
                 activatePage(tb, pagename);

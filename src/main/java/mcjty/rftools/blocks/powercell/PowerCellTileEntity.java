@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.powercell;
 
+import net.minecraft.util.text.TextComponentTranslation;
+import net.minecraft.util.text.ITextComponent;
 import mcjty.lib.api.MachineInformation;
 import mcjty.lib.api.smartwrench.SmartWrenchSelector;
 import mcjty.lib.bindings.DefaultAction;
@@ -645,25 +647,25 @@ public class PowerCellTileEntity extends GenericTileEntity implements DefaultSid
         Set<GlobalCoordinate> blocks = network.getBlocks();
 //        System.out.println("blocks.size() = " + blocks.size());
         blocks.forEach(b -> {
-            String msg;
+            ITextComponent msg;
             World w = mcjty.lib.varia.TeleportationTools.getWorldForDimension(b.getDimension());
             if (w == null) {
-                msg = "dimension missing!";
+                msg = new TextComponentTranslation("msg.rftools.powercell.dimension_missing");
             } else {
                 Block block = w.getBlockState(b.getCoordinate()).getBlock();
                 if (block == PowerCellSetup.powerCellBlock) {
-                    msg = "normal";
+                    msg = new TextComponentTranslation("msg.rftools.powercell.normal");
                 } else if (block == PowerCellSetup.advancedPowerCellBlock) {
-                    msg = "advanced";
+                    msg = new TextComponentTranslation("msg.rftools.powercell.advanced");
                 } else if (block == PowerCellSetup.creativePowerCellBlock) {
-                    msg = "creative";
+                    msg = new TextComponentTranslation("msg.rftools.powercell.creative");
                 } else {
-                    msg = "not a powercell!";
+                    msg = new TextComponentTranslation("msg.rftools.powercell.not_a_powercell");
                 }
                 TileEntity te = w.getTileEntity(b.getCoordinate());
                 if (te instanceof PowerCellTileEntity) {
                     PowerCellTileEntity power = (PowerCellTileEntity) te;
-                    msg += " (+:" + power.getTotalInserted() + ", -:" + power.getTotalExtracted() + ")";
+                    msg.appendText(" (+:" + power.getTotalInserted() + ", -:" + power.getTotalExtracted() + ")");
                 }
             }
 

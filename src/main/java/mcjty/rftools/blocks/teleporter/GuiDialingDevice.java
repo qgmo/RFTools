@@ -427,7 +427,7 @@ public class GuiDialingDevice extends GenericGuiContainer<DialingDeviceTileEntit
         for (TeleportDestinationClientInfo destination : receivers) {
             BlockPos coordinate = destination.getCoordinate();
 
-            String dimName = destination.getDimensionName();
+            String dimName = GuiLoc.decode(destination.getDimensionName());
             if (dimName == null || dimName.trim().isEmpty()) {
                 dimName = I18n.format("gui.rftools.dimension_id", destination.getDimension());
             }
@@ -538,7 +538,8 @@ public class GuiDialingDevice extends GenericGuiContainer<DialingDeviceTileEntit
             return "?";
         }
 
-        return DialingDeviceTileEntity.calculateDistance(mc.world, transmitterInfo, teleportDestination);
+        String distance = DialingDeviceTileEntity.calculateDistance(mc.world, transmitterInfo, teleportDestination);
+        return "dimension warp".equals(distance) ? I18n.format("gui.rftools.dimension_warp") : distance;
     }
 
     private TransmitterInfo getSelectedTransmitter(int transmitterSelected) {

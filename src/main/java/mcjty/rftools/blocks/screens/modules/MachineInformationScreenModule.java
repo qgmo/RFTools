@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.screens.modules;
 
+import mcjty.rftools.varia.LocText;
+
 import mcjty.lib.api.MachineInformation;
 import mcjty.lib.varia.BlockPosTools;
 import mcjty.lib.varia.WorldTools;
@@ -37,7 +39,7 @@ public class MachineInformationScreenModule implements IScreenModule<IModuleData
         MachineInformation information = (MachineInformation) te;
         String info;
         if (tag < 0 || tag >= information.getTagCount()) {
-            info = "[BAD TAG]";
+            info = LocText.of("screen.rftools.bad_tag");
         } else {
             info = information.getData(tag, millis);
         }

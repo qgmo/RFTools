@@ -22,6 +22,7 @@ import java.util.function.Supplier;
 import java.util.stream.Collectors;
 import net.minecraft.client.resources.I18n;
 import mcjty.rftools.client.GuiLoc;
+import mcjty.rftools.varia.LocText;
 
 public enum ShapeCardType {
     CARD_UNKNOWN(-2),          // Not known yet
@@ -35,72 +36,72 @@ public enum ShapeCardType {
             "actually build the shape") {
         @Override
         public void addHudLog(List<String> list, InventoryHelper inventoryHelper) {
-            list.add("    Shape card");
+            list.add("    " + LocText.of("hud.rftools.card.shape"));
             ItemStack shapeCard = inventoryHelper.getStackInSlot(BuilderTileEntity.SLOT_TAB);
             if (!shapeCard.isEmpty()) {
                 Shape shape = ShapeCardItem.getShape(shapeCard);
                 if (shape != null) {
-                    list.add("    " + shape.getDescription());
+                    list.add("    " + LocText.of("gui.rftools.choice." + LocText.choiceKey(shape.getDescription())));
                 }
             }
         }
     },
 
-    CARD_VOID(1, "void", false, false, false, BuilderTileEntity::voidBlock, "    Void mode",
+    CARD_VOID(1, "void", false, false, false, BuilderTileEntity::voidBlock, "hud.rftools.card.void",
             () -> (BuilderConfiguration.builderRfPerQuarry.get() * (int) BuilderConfiguration.voidShapeCardFactor.get()),
             "This item will cause the builder to void",
             "all blocks in the configured space."),
 
-    CARD_QUARRY(2, "quarry", true, false, false, BuilderTileEntity::quarryBlock, "    Normal quarry",
+    CARD_QUARRY(2, "quarry", true, false, false, BuilderTileEntity::quarryBlock, "hud.rftools.card.quarry",
             () -> BuilderConfiguration.builderRfPerQuarry.get(),
             "This item will cause the builder to quarry",
             "all blocks in the configured space and replace",
-            "them with " + getDirtOrCobbleName() + "."),
+            "them with %s."),
 
-    CARD_QUARRY_SILK(3, "quarry_silk", true, false, false, BuilderTileEntity::silkQuarryBlock, "    Silktouch quarry",
+    CARD_QUARRY_SILK(3, "quarry_silk", true, false, false, BuilderTileEntity::silkQuarryBlock, "hud.rftools.card.quarry_silk",
             () -> (int) (BuilderConfiguration.builderRfPerQuarry.get() * BuilderConfiguration.silkquarryShapeCardFactor.get()),
             "This item will cause the builder to quarry",
             "all blocks in the configured space and replace",
             "them with %s.",
             "Blocks are harvested with silk touch"),
 
-    CARD_QUARRY_FORTUNE(4, "quarry_fortune", true, false, true, BuilderTileEntity::quarryBlock, "    Fortune quarry",
+    CARD_QUARRY_FORTUNE(4, "quarry_fortune", true, false, true, BuilderTileEntity::quarryBlock, "hud.rftools.card.quarry_fortune",
             () -> (int) (BuilderConfiguration.builderRfPerQuarry.get() * BuilderConfiguration.fortunequarryShapeCardFactor.get()),
             "This item will cause the builder to quarry",
             "all blocks in the configured space and replace",
             "them with %s.",
             "Blocks are harvested with fortune"),
 
-    CARD_QUARRY_CLEAR(5, "quarry_clear", true, true, false, BuilderTileEntity::quarryBlock, "    Normal quarry",
+    CARD_QUARRY_CLEAR(5, "quarry_clear", true, true, false, BuilderTileEntity::quarryBlock, "hud.rftools.card.quarry",
             () -> BuilderConfiguration.builderRfPerQuarry.get(),
             "This item will cause the builder to quarry",
             "all blocks in the configured space"),
 
-    CARD_QUARRY_CLEAR_SILK(6, "quarry_clear_silk", true, true, false, BuilderTileEntity::silkQuarryBlock, "    Silktouch quarry",
+    CARD_QUARRY_CLEAR_SILK(6, "quarry_clear_silk", true, true, false, BuilderTileEntity::silkQuarryBlock, "hud.rftools.card.quarry_silk",
             () -> (int) (BuilderConfiguration.builderRfPerQuarry.get() * BuilderConfiguration.silkquarryShapeCardFactor.get()),
             "This item will cause the builder to quarry",
             "all blocks in the configured space.",
             "Blocks are harvested with silk touch"),
 
-    CARD_QUARRY_CLEAR_FORTUNE(7, "quarry_clear_fortune", true, true, true, BuilderTileEntity::quarryBlock, "    Fortune quarry",
+    CARD_QUARRY_CLEAR_FORTUNE(7, "quarry_clear_fortune", true, true, true, BuilderTileEntity::quarryBlock, "hud.rftools.card.quarry_fortune",
             () -> (int) (BuilderConfiguration.builderRfPerQuarry.get() * BuilderConfiguration.fortunequarryShapeCardFactor.get()),
             "This item will cause the builder to quarry",
             "all blocks in the configured space.",
             "Blocks are harvested with fortune"),
 
-    CARD_PUMP(8, "pump", false, false, false, BuilderTileEntity::pumpBlock, "    Pump",
+    CARD_PUMP(8, "pump", false, false, false, BuilderTileEntity::pumpBlock, "hud.rftools.card.pump",
             () -> BuilderConfiguration.builderRfPerLiquid.get(),
             "This item will cause the builder to collect",
             "all liquids in the configured space.",
             "The liquid will be replaced with %s."),
 
-    CARD_PUMP_CLEAR(9, "pump_clear", false, true, false, BuilderTileEntity::pumpBlock, "    Pump",
+    CARD_PUMP_CLEAR(9, "pump_clear", false, true, false, BuilderTileEntity::pumpBlock, "hud.rftools.card.pump",
             () -> BuilderConfiguration.builderRfPerLiquid.get(),
             "This item will cause the builder to collect",
             "all liquids in the configured space.",
             "The liquid will be removed from the world"),
 
-    CARD_PUMP_LIQUID(10, "liquid", false, false, false, BuilderTileEntity::placeLiquidBlock, "    Place liquids",
+    CARD_PUMP_LIQUID(10, "liquid", false, false, false, BuilderTileEntity::placeLiquidBlock, "hud.rftools.card.liquid",
             () -> BuilderConfiguration.builderRfPerLiquid.get(),
             "This item will cause the builder to place",
             "liquids from an tank on top/bottom into the world.");
@@ -179,18 +180,21 @@ public enum ShapeCardType {
 
     public void addHudLog(List<String> list, InventoryHelper inventoryHelper) {
         if(hudLogEntry != null) {
-            list.add(hudLogEntry);
+            list.add("    " + LocText.of(hudLogEntry));
         }
         if(isClearing()) {
-            list.add("    (clearing)");
+            list.add("    " + LocText.of("hud.rftools.card.clearing"));
         }
     }
 
     public void addInformation(List<String> list) {
         if (!information.isEmpty()) {
             // The description is looked up with the English text as identification. %s is the replacement block
-            for (String line : GuiLoc.engLines(information.toArray(new String[0]))) {
-                list.add(TextFormatting.WHITE + line.replace("%s", getDirtOrCobbleName()));
+            String english = org.apache.commons.lang3.StringUtils.join(information, '\n');
+            String key = GuiLoc.engKey(english);
+            String text = I18n.hasKey(key) ? I18n.format(key, getDirtOrCobbleName()) : english.replace("%s", getDirtOrCobbleName());
+            for (String line : org.apache.commons.lang3.StringUtils.split(text, '\n')) {
+                list.add(TextFormatting.WHITE + line);
             }
         }
         list.add(I18n.format("tooltip.rftools.max_area_sx_sx_s", BuilderConfiguration.maxBuilderDimension.get(), Math.min(256, BuilderConfiguration.maxBuilderDimension.get()), BuilderConfiguration.maxBuilderDimension.get()));

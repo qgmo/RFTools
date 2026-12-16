@@ -1,5 +1,6 @@
 package mcjty.rftools.blocks.endergen;
 
+import mcjty.rftools.varia.LocText;
 import mcjty.lib.api.MachineInformation;
 import mcjty.lib.api.information.IMachineInformation;
 import mcjty.lib.bindings.DefaultValue;
@@ -182,20 +183,20 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
 
     public List<String> getHudLog() {
         List<String> list = new ArrayList<>();
-        list.add(TextFormatting.BLUE + "Last 5 seconds:");
-        list.add("    Charged: " + getLastChargeCounter());
-        list.add("    Fired: " + getLastPearlsLaunched());
-        list.add("    Lost: " + getLastPearlsLost());
+        list.add(TextFormatting.BLUE + LocText.of("hud.rftools.last_5_seconds"));
+        list.add("    " + LocText.of("hud.rftools.charged", getLastChargeCounter()));
+        list.add("    " + LocText.of("hud.rftools.fired", getLastPearlsLaunched()));
+        list.add("    " + LocText.of("hud.rftools.lost", getLastPearlsLost()));
         if (getLastPearlsLost() > 0) {
-            list.add(TextFormatting.RED + "    " + getLastPearlsLostReason());
+            list.add(TextFormatting.RED + "    " + LocText.of(getLastPearlsLostReason()));
         }
         if (getLastPearlArrivedAt() > -2) {
-            list.add("    Last pearl at " + getLastPearlArrivedAt());
+            list.add("    " + LocText.of("hud.rftools.last_pearl_at", getLastPearlArrivedAt()));
         }
-        list.add(TextFormatting.BLUE + "Power:");
-        list.add(TextFormatting.GREEN + "    RF Gain " + getLastRfGained());
-        list.add(TextFormatting.RED + "    RF Lost " + getLastRfLost());
-        list.add(TextFormatting.GREEN + "    RF/t " + getLastRfPerTick());
+        list.add(TextFormatting.BLUE + LocText.of("hud.rftools.power"));
+        list.add(TextFormatting.GREEN + "    " + LocText.of("hud.rftools.rf_gain", getLastRfGained()));
+        list.add(TextFormatting.RED + "    " + LocText.of("hud.rftools.rf_lost", getLastRfLost()));
+        list.add(TextFormatting.GREEN + "    " + LocText.of("hud.rftools.rf_per_tick", getLastRfPerTick()));
         return list;
     }
 
@@ -293,7 +294,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
             if (random.nextInt(1000) <= EndergenicConfiguration.chanceLost.get()) {
                 // Pearl is lost.
                 log("Server Tick: discard pearl randomly");
-                discardPearl("Random pearl discard");
+                discardPearl("hud.rftools.pearl.random_discard");
             }
         }
 
@@ -325,7 +326,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
             if (rfStored < rf) {
                 // Not enough energy. Pearl is lost.
                 log("Server Tick: insufficient energy to hold pearl (" + rfStored + " vs " + rf + ")");
-                discardPearl("Not enough energy to hold pearl");
+                discardPearl("hud.rftools.pearl.not_enough_energy");
             } else {
                 long rfExtracted = storage.extractEnergy(rf, false);
                 log("Server Tick: holding pearl, consume " + rfExtracted + " RF");
@@ -464,6 +465,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
         this.badCounter = badCounter;
     }
 
+    // The reason is a lang key: the client translates it (hud)
     private void discardPearl(String reason) {
         badCounter = 20;
         markDirtyClientNoRender();
@@ -500,7 +502,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
         if (destination == null) {
             // There is no destination so the pearl is simply lost.
             log("Fire Pearl: pearl lost due to lack of destination");
-            discardPearl("Missing destination");
+            discardPearl("hud.rftools.pearl.missing_destination");
         } else {
             log("Fire Pearl: pearl is launched to " + destination.getX() + "," + destination.getY() + "," + destination.getZ());
             chargingMode = CHARGE_IDLE;
@@ -518,7 +520,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
         if (destination == null) {
             // There is no destination so the injected pearl is simply lost.
             log("Fire Pearl from injector: pearl lost due to lack of destination");
-            discardPearl("Missing destination");
+            discardPearl("hud.rftools.pearl.missing_destination");
         } else {
             log("Fire Pearl from injector: pearl is launched to " + destination.getX() + "," + destination.getY() + "," + destination.getZ());
             pearlsLaunched++;
@@ -536,12 +538,12 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
             log("Receive Pearl: pearl arrives but already holding -> both are lost");
             // If this block is already holding a pearl and it still has one then both pearls are
             // automatically lost.
-            discardPearl("Pearl arrived while holding");
+            discardPearl("hud.rftools.pearl.arrived_while_holding");
         } else if (chargingMode == CHARGE_IDLE) {
             log("Receive Pearl: pearl arrives but generator is idle -> pearl is lost");
             // If this block is idle and it is hit by a pearl then the pearl is lost and nothing
             // happens.
-            discardPearl("Pearl arrived while idle");
+            discardPearl("hud.rftools.pearl.arrived_while_idle");
         } else {
             pearlArrivedAt = chargingMode;
             // Otherwise we get RF and this block goes into holding mode.
@@ -782,7 +784,7 @@ public class EndergenicTileEntity extends GenericEnergyStorageTileEntity impleme
                     .text("Fired " + getLastPearlsLaunched())
                     .text(" / Lost " + getLastPearlsLost());
             if (getLastPearlsLost() > 0) {
-                probeInfo.text(TextFormatting.RED + getLastPearlsLostReason());
+                probeInfo.text(TextFormatting.RED + "{*" + getLastPearlsLostReason() + "*}");
             }
             if (getLastPearlArrivedAt() > -2) {
                 probeInfo.text("Last pearl arrived at " + getLastPearlArrivedAt());

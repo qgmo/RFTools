@@ -2,6 +2,7 @@ package mcjty.rftools.client;
 
 import mcjty.lib.gui.Window;
 import mcjty.lib.varia.Logging;
+import mcjty.rftools.varia.LocText;
 import mcjty.lib.gui.widgets.*;
 import net.minecraft.client.resources.I18n;
 import net.minecraftforge.fml.relauncher.Side;
@@ -31,6 +32,27 @@ public class GuiLoc {
      */
     public static String[] lines(String key, Object... args) {
         return StringUtils.split(I18n.format(key, args), '\n');
+    }
+
+    /**
+     * Translate the parts of a text that the server sent as lang key with arguments (see {@link LocText})
+     */
+    public static String decode(String text) {
+        return LocText.decode(text, GuiLoc::formatOrKey);
+    }
+
+    public static List<String> decodeLines(List<String> lines) {
+        return LocText.decodeLines(lines, GuiLoc::formatOrKey);
+    }
+
+    private static String formatOrKey(String key, Object[] args) {
+        int or = key.indexOf(LocText.OR);
+        if (or >= 0) {
+            // Key with a text to show if there is no translation
+            String realKey = key.substring(0, or);
+            return I18n.hasKey(realKey) ? I18n.format(realKey, args) : key.substring(or + 1);
+        }
+        return I18n.format(key, args);
     }
 
     /**
@@ -125,8 +147,31 @@ public class GuiLoc {
         return I18n.hasKey(key) ? I18n.format(key) : id;
     }
 
+    /**
+     * Displayed name of a group in the modular storage (the category of the item, an ore dictionary name, a mod id).
+     * Only the names for which a translation exists are translated
+     */
+    public static String group(String name) {
+        if (name == null || name.isEmpty()) {
+            return name;
+        }
+        String key = "gui.rftools.group." + choiceKey(name);
+        return I18n.hasKey(key) ? I18n.format(key) : name;
+    }
+
+    /**
+     * Short name of a screen module, as shown on the buttons in the gui of the screen
+     */
+    public static String moduleName(String name) {
+        if (name == null || name.isEmpty()) {
+            return name;
+        }
+        String key = "gui.rftools.module." + choiceKey(name);
+        return I18n.hasKey(key) ? I18n.format(key) : name;
+    }
+
     public static String choiceKey(String id) {
-        return id.replace("+", "_plus").replace("-", "_minus").replaceAll("[^A-Za-z0-9]+", "_").replaceAll("^_+|_+$", "").toLowerCase(java.util.Locale.ROOT);
+        return LocText.choiceKey(id);
     }
 
     /**

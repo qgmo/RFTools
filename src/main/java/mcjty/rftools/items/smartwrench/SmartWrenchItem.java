@@ -111,7 +111,7 @@ public class SmartWrenchItem extends Item implements IToolHammer, SmartWrench {
                 stack.setTagCompound(tagCompound);
             }
             tagCompound.setString("mode", mode.getCode());
-            Msg.message(player, "msg.rftools.smart_wrench_is_now_in_s_mode", mode.getName());
+            Msg.message(player, "msg.rftools.smart_wrench_is_now_in_s_mode", new net.minecraft.util.text.TextComponentTranslation("gui.rftools.wrench_mode." + mode.getName()));
         }
         return super.onItemRightClick(world, player, hand);
     }
@@ -164,7 +164,7 @@ public class SmartWrenchItem extends Item implements IToolHammer, SmartWrench {
         }
         SmartWrenchMode mode = getCurrentMode(itemStack);
         list.add(I18n.format("tooltip.rftools.right_click_on_air_to_change_mode"));
-        list.add(I18n.format("tooltip.rftools.mode_s", mode.getName()));
+        list.add(I18n.format("tooltip.rftools.mode_s", I18n.format("gui.rftools.wrench_mode." + mode.getName())));
         if (mode == SmartWrenchMode.MODE_WRENCH) {
             Collections.addAll(list, GuiLoc.lines("tooltip.rftools.use_as_a_normal_wrench_sneak_right_click_to"));
         } else if (mode == SmartWrenchMode.MODE_SELECT) {

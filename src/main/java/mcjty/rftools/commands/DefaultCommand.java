@@ -1,5 +1,6 @@
 package mcjty.rftools.commands;
 
+import mcjty.rftools.varia.LocText;
 import net.minecraft.command.ICommand;
 import net.minecraft.command.ICommandSender;
 import net.minecraft.entity.player.EntityPlayer;
@@ -26,14 +27,20 @@ public abstract class DefaultCommand implements ICommand {
     }
 
     public void showHelp(ICommandSender sender) {
-        ITextComponent component1 = new TextComponentString(TextFormatting.BLUE + getName() + " <subcommand> <args>");
+        ITextComponent component1 = new TextComponentTranslation("commands.rftools.help.header", getName());
+        component1.getStyle().setColor(TextFormatting.BLUE);
         if (sender instanceof EntityPlayer) {
             ((EntityPlayer) sender).sendStatusMessage(component1, false);
         } else {
             sender.sendMessage(component1);
         }
         for (Map.Entry<String,RfToolsCommand> me : commands.entrySet()) {
-            ITextComponent component = new TextComponentString("    " + me.getKey() + " " + me.getValue().getHelp());
+            ITextComponent component = new TextComponentString("    " + me.getKey() + " ");
+            String help = me.getValue().getHelp();
+            if (help != null && !help.isEmpty()) {
+                // The description of the arguments is translated by the receiver
+                component.appendSibling(new TextComponentTranslation("commands.rftools.args." + LocText.choiceKey(help)));
+            }
             if (sender instanceof EntityPlayer) {
                 ((EntityPlayer) sender).sendStatusMessage(component, false);
             } else {
@@ -71,7 +78,8 @@ public abstract class DefaultCommand implements ICommand {
 
     @Override
     public String getUsage(ICommandSender sender) {
-        return getName() + " <subcommand> <args> (try '" + getName() + " help' for more info)";
+        // Vanilla uses this as a lang key
+        return "commands.rftools.usage." + getName();
     }
 
 

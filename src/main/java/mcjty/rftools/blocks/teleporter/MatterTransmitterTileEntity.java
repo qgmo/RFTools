@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.teleporter;
 
+import mcjty.rftools.varia.LocText;
+
 import mcjty.lib.api.MachineInformation;
 import mcjty.lib.bindings.DefaultValue;
 import mcjty.lib.tileentity.GenericEnergyReceiverTileEntity;
@@ -136,7 +138,7 @@ public class MatterTransmitterTileEntity extends GenericEnergyReceiverTileEntity
     public String getData(int index, long millis) {
         TeleportDestination destination = getTeleportDestination();
         if (destination == null) {
-            return "<not dialed>";
+            return LocText.of("screen.rftools.not_dialed");
         }
         switch (index) {
             case 0: return Integer.toString(destination.getDimension());

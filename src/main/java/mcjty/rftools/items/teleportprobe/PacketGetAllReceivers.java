@@ -1,5 +1,7 @@
 package mcjty.rftools.items.teleportprobe;
 
+import mcjty.rftools.varia.LocText;
+
 import io.netty.buffer.ByteBuf;
 import mcjty.lib.thirteen.Context;
 import mcjty.rftools.blocks.teleporter.TeleportDestination;
@@ -57,7 +59,7 @@ public class PacketGetAllReceivers implements IMessage {
         for (WorldServer world : worlds) {
             int id = world.provider.getDimension();
             TeleportDestination destination = new TeleportDestination(new BlockPos(0, 70, 0), id);
-            destination.setName("Dimension: " + id);
+            destination.setName(LocText.of("gui.rftools.dimension_s", id));
             TeleportDestinationClientInfo teleportDestinationClientInfo = new TeleportDestinationClientInfo(destination);
             String dimName = world.provider.getDimensionType().getName();
             teleportDestinationClientInfo.setDimensionName(dimName);

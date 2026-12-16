@@ -1,5 +1,7 @@
 package mcjty.rftools.items.teleportprobe;
 
+import mcjty.rftools.varia.LocText;
+
 import mcjty.rftools.network.PacketLimits;
 import mcjty.rftools.varia.Msg;
 import net.minecraftforge.common.DimensionManager;
@@ -99,9 +101,9 @@ public class PorterTools {
                 TeleportDestination destination = destinations.getDestination(gc);
                 if (destination != null) {
                     if (donext == 1) {
-                        String name = destination.getName() + " (dimension " + destination.getDimension() + ")";
                         tagCompound.setInteger("target", target);
-                        ITextComponent component = new TextComponentTranslation("msg.rftools.target_s", name);
+                        ITextComponent component = new TextComponentTranslation("msg.rftools.target_s",
+                                new TextComponentTranslation("gui.rftools.name_dimension_s_s", destination.getName(), destination.getDimension()));
                         if (playerEntity != null) {
                             playerEntity.sendStatusMessage(component, false);
                         }
@@ -190,7 +192,8 @@ public class PorterTools {
                     if (gc != null) {
                         TeleportDestination destination = destinations.getDestination(gc);
                         if (destination != null) {
-                            names[i] = destination.getName() + " (dimension " + destination.getDimension() + ")";
+                            // Translated by the client (GuiAdvancedPorter)
+                            names[i] = LocText.of("gui.rftools.name_dimension_s_s", LocText.strip(destination.getName()), destination.getDimension());
                         }
                     }
                 } else {

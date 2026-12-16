@@ -1,5 +1,6 @@
 package mcjty.rftools.hud;
 
+import mcjty.rftools.client.GuiLoc;
 import mcjty.lib.client.HudRenderHelper;
 import mcjty.rftools.network.PacketGetHudLog;
 import mcjty.rftools.network.RFToolsMessages;
@@ -14,7 +15,8 @@ public class HudRenderer {
     }
 
     public static void renderHud(IHudSupport support, double x, double y, double z, float scale, boolean faceVert) {
-        List<String> log = support.getClientLog();
+        // The server sends lang keys with arguments, translate them here
+        List<String> log = GuiLoc.decodeLines(support.getClientLog());
         long t = System.currentTimeMillis();
         if (t - support.getLastUpdateTime() > 250) {
             RFToolsMessages.INSTANCE.sendToServer(new PacketGetHudLog(support.getBlockPos()));

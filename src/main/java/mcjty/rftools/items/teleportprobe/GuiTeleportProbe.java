@@ -22,6 +22,7 @@ import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 import net.minecraft.client.resources.I18n;
+import mcjty.rftools.client.GuiLoc;
 
 public class GuiTeleportProbe extends GuiScreen {
 
@@ -104,7 +105,7 @@ public class GuiTeleportProbe extends GuiScreen {
 
             Panel panel = new Panel(mc, this).setLayout(new HorizontalLayout());
 
-            panel.addChild(new Label(mc, this).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setText(destination.getName()).setDesiredWidth(100));
+            panel.addChild(new Label(mc, this).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setText(GuiLoc.decode(destination.getName())).setDesiredWidth(100));
             panel.addChild(new Label(mc, this).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setText(BlockPosTools.toString(coordinate)).setDesiredWidth(75));
             panel.addChild(new Label(mc, this).setColor(StyleConfig.colorTextInListNormal).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setText(I18n.format("gui.rftools.id_s", dim)).setDesiredWidth(75));
             list.addChild(panel);

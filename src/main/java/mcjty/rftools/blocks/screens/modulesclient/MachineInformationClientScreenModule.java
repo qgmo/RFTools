@@ -1,5 +1,9 @@
 package mcjty.rftools.blocks.screens.modulesclient;
 
+import mcjty.rftools.client.GuiLoc;
+
+import net.minecraft.client.resources.I18n;
+
 import mcjty.lib.varia.BlockPosTools;
 import mcjty.rftools.api.screens.*;
 import mcjty.rftools.api.screens.data.IModuleDataString;
@@ -43,9 +47,9 @@ public class MachineInformationClientScreenModule implements IClientScreenModule
         }
 
         if ((!BlockPosTools.INVALID.equals(coordinate)) && screenData != null) {
-            renderHelper.renderText(xoffset, currenty, txtcolor, renderInfo, screenData.get());
+            renderHelper.renderText(xoffset, currenty, txtcolor, renderInfo, GuiLoc.decode(screenData.get()));
         } else {
-            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, "<invalid>");
+            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, I18n.format("screen.rftools.invalid"));
         }
     }
 

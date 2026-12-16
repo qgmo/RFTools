@@ -1,5 +1,7 @@
 package mcjty.rftools.items.teleportprobe;
 
+import mcjty.rftools.client.GuiLoc;
+
 import mcjty.lib.gui.GuiItemScreen;
 import mcjty.lib.gui.Window;
 import mcjty.lib.gui.layout.HorizontalLayout;
@@ -87,7 +89,7 @@ public class GuiAdvancedPorter extends GuiItemScreen {
         if (targets[i] == -1) {
             destinations[i].setText(I18n.format("gui.rftools.no_target_set"));
         } else {
-            destinations[i].setText(targets[i] + ": " + names[i]);
+            destinations[i].setText(targets[i] + ": " + GuiLoc.decode(names[i]));
             if (targets[i] == target) {
                 panels[i].setFilledBackground(0xffeedd33);
             }

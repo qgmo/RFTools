@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.builder;
 
+import mcjty.rftools.varia.LocText;
+import mcjty.rftools.varia.Msg;
 import mcjty.rftools.network.GuardRules;
 import com.mojang.authlib.GameProfile;
 import mcjty.lib.bindings.DefaultAction;
@@ -260,15 +262,15 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
 
     public List<String> getHudLog() {
         List<String> list = new ArrayList<>();
-        list.add(TextFormatting.BLUE + "Mode:");
+        list.add(TextFormatting.BLUE + LocText.of("hud.rftools.mode"));
         if (isShapeCard()) {
             getCardType().addHudLog(list, inventoryHelper);
         } else {
-            list.add("    Space card: " + new String[]{"copy", "move", "swap", "back", "collect"}[mode]);
+            list.add("    " + LocText.of("hud.rftools.space_card", LocText.of("gui.rftools.choice." + LocText.choiceKey(MODES[mode]))));
         }
         if (scan != null) {
-            list.add(TextFormatting.BLUE + "Progress:");
-            list.add("    Y level: " + scan.getY());
+            list.add(TextFormatting.BLUE + LocText.of("hud.rftools.progress"));
+            list.add("    " + LocText.of("hud.rftools.y_level", scan.getY()));
             int minChunkX = minBox.getX() >> 4;
             int minChunkZ = minBox.getZ() >> 4;
             int maxChunkX = maxBox.getX() >> 4;
@@ -277,12 +279,18 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
             int curZ = scan.getZ() >> 4;
             int totChunks = (maxChunkX - minChunkX + 1) * (maxChunkZ - minChunkZ + 1);
             int curChunk = (curZ - minChunkZ) * (maxChunkX - minChunkX) + curX - minChunkX;
-            list.add("    Chunk:  " + curChunk + " of " + totChunks);
+            list.add("    " + LocText.of("hud.rftools.chunk", curChunk, totChunks));
         }
         if (lastError != null && !lastError.isEmpty()) {
-            String[] errors = StringUtils.split(lastError, "\n");
-            for (String error : errors) {
-                list.add(TextFormatting.RED + error);
+            // The error is a lang key (an old save can still have an English text); a translation of
+            // several lines is split by the client
+            if (lastError.startsWith("hud.rftools.")) {
+                list.add(TextFormatting.RED + LocText.of(lastError));
+            } else {
+                String[] errors = StringUtils.split(lastError, "\n");
+                for (String error : errors) {
+                    list.add(TextFormatting.RED + error);
+                }
             }
         }
         return list;
@@ -1018,7 +1026,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
         int sz = scan.getZ();
         if (!chunkLoad(sx, sz)) {
             // The chunk is not available and we could not chunkload it. We have to wait.
-            return suspend("Chunk not available!");
+            return suspend("hud.rftools.error.chunk_not_available");
         }
 
         int rfNeeded = getCardType().getRfNeeded();
@@ -1045,7 +1053,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
 
         if (rfNeeded > getStoredPower()) {
             // Not enough energy.
-            return suspend("Not enough power!");
+            return suspend("hud.rftools.error.not_enough_power");
         }
 
         return getCardType().handleSingleBlock(this, rfNeeded, srcPos, state, pickState);
@@ -1056,7 +1064,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
             TakeableItem item = createTakeableItem(getWorld(), srcPos, pickState);
             ItemStack stack = item.peek();
             if (stack.isEmpty()) {
-                return waitOrSkip("Cannot find block!\nor missing inventory\non top or below");    // We could not find a block. Wait
+                return waitOrSkip("hud.rftools.error.cannot_find_block");    // We could not find a block. Wait
             }
 
             FakePlayer fakePlayer = getHarvester();
@@ -1184,7 +1192,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
                 if (!getCachedVoidableBlocks().contains(block)) {
                     if (overflowItems != null) {
                         // Don't harvest any new blocks if we're still overflowing with the drops from a previous block
-                        return waitOrSkip("Not enough room!\nor no usable storage\non top or below!");
+                        return waitOrSkip("hud.rftools.error.not_enough_room");
                     }
 
                     List<ItemStack> drops;
@@ -1223,7 +1231,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
                     if (checkValidItems(block, drops) && !insertItems(drops)) {
                         overflowItems = drops;
                         clearOrDirtBlock(rfNeeded, srcPos, srcState, clear);
-                        return waitOrSkip("Not enough room!\nor no usable storage\non top or below!");    // Not enough room. Wait
+                        return waitOrSkip("hud.rftools.error.not_enough_room");    // Not enough room. Wait
                     }
                 }
                 clearOrDirtBlock(rfNeeded, srcPos, srcState, clear);
@@ -1251,7 +1259,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
         if (isEmptyOrReplacable(getWorld(), srcPos)) {
             FluidStack stack = consumeLiquid(getWorld(), srcPos);
             if (stack == null) {
-                return waitOrSkip("Cannot find liquid!\nor no usable tank\nabove or below");    // We could not find a block. Wait
+                return waitOrSkip("hud.rftools.error.cannot_find_liquid");    // We could not find a block. Wait
             }
 
             Fluid fluid = stack.getFluid();
@@ -1304,7 +1312,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
                     }
                     return skip();
                 }
-                return waitOrSkip("No room for liquid\nor no usable tank\nabove or below!");    // No room in tanks or not a valid tank: wait
+                return waitOrSkip("hud.rftools.error.no_room_for_liquid");    // No room in tanks or not a valid tank: wait
             }
         }
         return skip();
@@ -1457,9 +1465,7 @@ public class BuilderTileEntity extends GenericEnergyReceiverTileEntity implement
         for (ItemStack stack : items) {
             if ((!stack.isEmpty()) && stack.getItem() == null) {
                 Logging.logError("Builder tried to quarry " + block.getRegistryName().toString() + " and it returned null item!");
-                Broadcaster.broadcast(getWorld(), pos.getX(), pos.getY(), pos.getZ(), "Builder tried to quarry "
-                                + block.getRegistryName().toString() + " and it returned null item!\nPlease report to mod author!",
-                        10);
+                Msg.broadcast(getWorld(), pos.getX(), pos.getY(), pos.getZ(), 10, "msg.rftools.builder_tried_to_quarry_s_null_item", block.getRegistryName().toString());
                 return false; // We don't wait for this. Just skip the item
             }
         }

@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.teleporter;
 
+import mcjty.rftools.varia.LocText;
+
 import mcjty.lib.varia.BlockPosTools;
 import mcjty.lib.varia.GlobalCoordinate;
 import mcjty.lib.varia.Logging;
@@ -136,9 +138,10 @@ public class TeleportDestinations extends AbstractWorldData<TeleportDestinations
 //                dimName = information.getName();
 //            }
             if (dimName == null || dimName.trim().isEmpty()) {
-                dimName = "Id " + destination.getDimension();
+                dimName = LocText.of("gui.rftools.dimension_id", destination.getDimension());
             } else {
-                dimName = dimName + " (" + destination.getDimension() + ")";
+                // The client shows the name of the dimension in its own language if it knows this type of dimension
+                dimName = LocText.orElse("gui.rftools.dim." + LocText.choiceKey(dimName), dimName) + " (" + destination.getDimension() + ")";
             }
             destinationClientInfo.setDimensionName(dimName);
 

@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.screens.modulesclient;
 
+import net.minecraft.client.resources.I18n;
+
 import mcjty.rftools.api.screens.*;
 import mcjty.rftools.api.screens.data.IModuleDataInteger;
 import mcjty.rftools.blocks.screens.modulesclient.helper.ScreenTextHelper;
@@ -12,8 +14,9 @@ import net.minecraft.world.World;
 public class RedstoneClientScreenModule implements IClientScreenModule<IModuleDataInteger> {
 
     private String line = "";
-    private String yestext = "on";
-    private String notext = "off";
+    // null: not configured, the default text in the language of the client is shown
+    private String yestext = null;
+    private String notext = null;
     private int color = 0xffffff;
     private int yescolor = 0xffffff;
     private int nocolor = 0xffffff;
@@ -53,11 +56,11 @@ public class RedstoneClientScreenModule implements IClientScreenModule<IModuleDa
             if(analog) {
                 text = Integer.toString(power);
             } else {
-                text = rs ? yestext : notext;
+                text = rs ? (yestext == null ? I18n.format("screen.rftools.on") : yestext) : (notext == null ? I18n.format("screen.rftools.off") : notext);
             }
             col = rs ? yescolor : nocolor;
         } else {
-            text = "<invalid>";
+            text = I18n.format("screen.rftools.invalid");
             col = 0xff0000;
         }
         renderHelper.renderText(xoffset, currenty, col, renderInfo, text);

@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.screens.modulesclient;
 
+import net.minecraft.client.resources.I18n;
+
 import mcjty.lib.varia.BlockPosTools;
 import mcjty.rftools.api.screens.*;
 import mcjty.rftools.api.screens.data.IModuleDataInteger;
@@ -54,7 +56,7 @@ public class CounterClientScreenModule implements IClientScreenModule<IModuleDat
             String output = renderHelper.format(String.valueOf(counter), format);
             renderHelper.renderText(xoffset, currenty, cntcolor, renderInfo, output);
         } else {
-            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, "<invalid>");
+            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, I18n.format("screen.rftools.invalid"));
         }
     }
 

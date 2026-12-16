@@ -95,11 +95,12 @@ public class ClientScreenModuleHelper implements IModuleRenderHelper {
         if (text == null) {
             return;
         }
-        if (renderInfo.font != null) {
+        mcjty.lib.font.TrueTypeFont font = ScreenFont.select(renderInfo, text);
+        if (font != null) {
             float r = (color >> 16 & 255) / 255.0f;
             float g = (color >> 8 & 255) / 255.0f;
             float b = (color & 255) / 255.0f;
-            renderInfo.font.drawString(x, 128 - y, text, 0.25f, 0.25f, -512f-40f, r, g, b, 1.0f);
+            font.drawString(x, 128 - y, text, 0.25f, 0.25f, -512f-40f, r, g, b, 1.0f);
         } else {
             FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
             fontRenderer.drawString(text, x, y, color);
@@ -111,12 +112,13 @@ public class ClientScreenModuleHelper implements IModuleRenderHelper {
         if (text == null) {
             return;
         }
-        if (renderInfo.font != null) {
-            String trimmed = renderInfo.font.trimStringToWidth(text, maxwidth);
+        mcjty.lib.font.TrueTypeFont font = ScreenFont.select(renderInfo, text);
+        if (font != null) {
+            String trimmed = font.trimStringToWidth(text, maxwidth);
             float r = (color >> 16 & 255) / 255.0f;
             float g = (color >> 8 & 255) / 255.0f;
             float b = (color & 255) / 255.0f;
-            renderInfo.font.drawString(x, 128 - y, trimmed, 0.25f, 0.25f, -512f-40f, r, g, b, 1.0f);
+            font.drawString(x, 128 - y, trimmed, 0.25f, 0.25f, -512f-40f, r, g, b, 1.0f);
         } else {
             FontRenderer fontRenderer = Minecraft.getMinecraft().fontRenderer;
             String trimmed = fontRenderer.trimStringToWidth(text, maxwidth / 4);

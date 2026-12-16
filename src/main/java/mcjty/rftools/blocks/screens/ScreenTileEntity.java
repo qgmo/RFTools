@@ -595,19 +595,19 @@ public class ScreenTileEntity extends GenericTileEntity implements ITickable, De
     }
 
     private static List<IClientScreenModule<?>> helpingScreenModules = null;
+    private static String helpingLanguage = null;
 
     public static List<IClientScreenModule<?>> getHelpingScreenModules() {
-        if (helpingScreenModules == null) {
+        // The text is in the language of the client, make it again if the language changes
+        String language = String.valueOf(net.minecraft.client.Minecraft.getMinecraft().gameSettings.language);
+        if (helpingScreenModules == null || !language.equals(helpingLanguage)) {
+            helpingLanguage = language;
             helpingScreenModules = new ArrayList<>();
-            addLine("Read me", 0x7799ff, true);
+            addLine(net.minecraft.client.resources.I18n.format("screen.rftools.help.title"), 0x7799ff, true);
             addLine("", 0xffffff, false);
-            addLine("Sneak-right click for", 0xffffff, false);
-            addLine("GUI and insertion of", 0xffffff, false);
-            addLine("modules", 0xffffff, false);
-            addLine("", 0xffffff, false);
-            addLine("Use Screen Controller", 0xffffff, false);
-            addLine("to power screens", 0xffffff, false);
-            addLine("remotely", 0xffffff, false);
+            for (String line : org.apache.commons.lang3.StringUtils.splitPreserveAllTokens(net.minecraft.client.resources.I18n.format("screen.rftools.help.text"), '\n')) {
+                addLine(line.trim(), 0xffffff, false);
+            }
         }
         return helpingScreenModules;
     }

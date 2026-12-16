@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.screens.modulesclient;
 
+import net.minecraft.client.resources.I18n;
+
 import mcjty.lib.varia.BlockPosTools;
 import mcjty.rftools.api.screens.*;
 import mcjty.rftools.api.screens.data.IModuleDataContents;
@@ -47,7 +49,7 @@ public class EnergyBarClientScreenModule implements IClientScreenModule<IModuleD
         if (!BlockPosTools.INVALID.equals(coordinate)) {
             rfRenderer.render(xoffset, currenty, screenData, renderInfo);
         } else {
-            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, "<invalid>");
+            renderHelper.renderText(xoffset, currenty, 0xff0000, renderInfo, I18n.format("screen.rftools.invalid"));
         }
     }
 

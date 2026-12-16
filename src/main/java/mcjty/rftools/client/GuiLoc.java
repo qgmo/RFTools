@@ -165,6 +165,14 @@ public class GuiLoc {
         return I18n.hasKey(key) ? I18n.format(key) : name;
     }
 
+    /**
+     * The name of a block that the server stored together with its lang key (BlockNames.key): the translation
+     * of the key if there is one, else the stored (English) name
+     */
+    public static String blockName(String key, String name) {
+        return key != null && !key.isEmpty() && I18n.hasKey(key) ? I18n.format(key) : name;
+    }
+
     public static String choiceKey(String id) {
         return LocText.choiceKey(id);
     }

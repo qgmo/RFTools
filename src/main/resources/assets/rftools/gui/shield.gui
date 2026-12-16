@@ -159,7 +159,7 @@ window {
             tooltips('gui.rftools.common.insert_dimensional_shards_for_looting_bonus')
             horizalign('ALIGN_RIGHT')
         }
-        togglebutton('light','L') {
+        togglebutton('light','gui.rftools.btn.light') {
             channel('light')
             hint(56,177,23,16)
             tooltips('gui.rftools.common.if_pressed_light_is_blocked_by_the_shield')

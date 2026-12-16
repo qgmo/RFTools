@@ -116,12 +116,12 @@ window {
                 }
             }
         }
-        button('','R') {
+        button('','gui.rftools.btn.remember') {
             channel('remember')
             hint(148,74,18,16)
             tooltips('gui.rftools.crafter.remember_the_current_items_in.tip')
         }
-        button('','F') {
+        button('','gui.rftools.btn.forget') {
             channel('forget')
             hint(168,74,18,16)
             tooltips('gui.rftools.crafter.forget_the_remembered_layout.tip')

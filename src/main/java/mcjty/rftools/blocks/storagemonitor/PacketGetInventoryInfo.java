@@ -1,6 +1,8 @@
 package mcjty.rftools.blocks.storagemonitor;
 
 
+import mcjty.rftools.varia.BlockNames;
+import mcjty.rftools.varia.LocText;
 import mcjty.rftools.network.PacketGuard;
 import io.netty.buffer.ByteBuf;
 import mcjty.lib.network.NetworkTools;
@@ -101,20 +103,21 @@ public class PacketGetInventoryInfo implements IMessage {
         Block block = state.getBlock();
         String displayName;
         if (!WorldTools.chunkLoaded(world, pos)) {
-            displayName = "[UNLOADED]";
+            displayName = LocText.of("gui.rftools.storage.unloaded");
             block = null;
         } else if (world.isAirBlock(pos)) {
-            displayName = "[REMOVED]";
+            displayName = LocText.of("gui.rftools.storage.removed");
             block = null;
         } else {
-            displayName = BlockTools.getReadableName(world, pos);
+            // The client shows the name in its own language if the name is the translation of a lang key
+            displayName = BlockNames.encode(BlockNames.key(world, pos), BlockTools.getReadableName(world, pos));
             TileEntity storageTe = world.getTileEntity(pos);
             if (storageTe instanceof ModularStorageTileEntity) {
                 ModularStorageTileEntity storageTileEntity = (ModularStorageTileEntity) storageTe;
                 ItemStack storageModule = storageTileEntity.getStackInSlot(ModularStorageContainer.SLOT_STORAGE_MODULE);
                 if (!storageModule.isEmpty()) {
                     if (storageModule.getTagCompound().hasKey("display")) {
-                        displayName = storageModule.getDisplayName();
+                        displayName = LocText.strip(storageModule.getDisplayName());
                     }
                 }
             }

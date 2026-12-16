@@ -80,7 +80,7 @@ public class ElevatorButtonModuleItem extends GenericRFToolsItem implements IMod
                 int monitorx = tagCompound.getInteger("elevatorx");
                 int monitory = tagCompound.getInteger("elevatory");
                 int monitorz = tagCompound.getInteger("elevatorz");
-                String monitorname = tagCompound.getString("elevatorname");
+                String monitorname = GuiLoc.blockName(tagCompound.getString("elevatorkey"), tagCompound.getString("elevatorname"));
                 list.add(I18n.format("tooltip.rftools.elevator_s_at_s_s_s", monitorname, monitorx, monitory, monitorz));
                 hasTarget = true;
             }
@@ -110,6 +110,7 @@ public class ElevatorButtonModuleItem extends GenericRFToolsItem implements IMod
                 name = BlockTools.getReadableName(world, pos);
             }
             tagCompound.setString("elevatorname", name);
+            tagCompound.setString("elevatorkey", mcjty.rftools.varia.BlockNames.key(world, pos));
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.elevator_module_is_set_to_block_s", name);
             }
@@ -119,6 +120,7 @@ public class ElevatorButtonModuleItem extends GenericRFToolsItem implements IMod
             tagCompound.removeTag("elevatory");
             tagCompound.removeTag("elevatorz");
             tagCompound.removeTag("elevatorname");
+            tagCompound.removeTag("elevatorkey");
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.elevator_module_is_cleared");
             }

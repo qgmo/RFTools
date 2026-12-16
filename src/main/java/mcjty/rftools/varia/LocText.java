@@ -121,8 +121,9 @@ public class LocText {
         int or = key.indexOf(OR);
         if (or >= 0) {
             // Key with a text to show if there is no translation
+            // This form is used for names (of dimensions, of blocks of any mod): no arguments
             String realKey = key.substring(0, or);
-            return isKnown(realKey, hasKey) ? format.apply(realKey, args) : key.substring(or + 1);
+            return hasKey.test(realKey) ? format.apply(realKey, new Object[0]) : key.substring(or + 1);
         }
         if (isKnown(key, hasKey)) {
             return format.apply(key, args);

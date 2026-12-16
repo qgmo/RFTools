@@ -81,7 +81,7 @@ public class CounterPlusModuleItem extends GenericRFToolsItem implements IModule
                 int monitorx = tagCompound.getInteger("monitorx");
                 int monitory = tagCompound.getInteger("monitory");
                 int monitorz = tagCompound.getInteger("monitorz");
-                String monitorname = tagCompound.getString("monitorname");
+                String monitorname = GuiLoc.blockName(tagCompound.getString("monitorkey"), tagCompound.getString("monitorname"));
                 list.add(I18n.format("tooltip.rftools.monitoring_s_at_s_s_s", monitorname, monitorx, monitory, monitorz));
                 hasTarget = true;
             }
@@ -111,6 +111,7 @@ public class CounterPlusModuleItem extends GenericRFToolsItem implements IModule
                 name = BlockTools.getReadableName(world, pos);
             }
             tagCompound.setString("monitorname", name);
+            tagCompound.setString("monitorkey", mcjty.rftools.varia.BlockNames.key(world, pos));
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.counter_module_is_set_to_block_s", name);
             }
@@ -120,6 +121,7 @@ public class CounterPlusModuleItem extends GenericRFToolsItem implements IModule
             tagCompound.removeTag("monitory");
             tagCompound.removeTag("monitorz");
             tagCompound.removeTag("monitorname");
+            tagCompound.removeTag("monitorkey");
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.counter_module_is_cleared");
             }

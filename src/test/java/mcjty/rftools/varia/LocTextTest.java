@@ -141,6 +141,7 @@ class LocTextTest {
         CLIENT_LANG.put("screen.rftools.not_dialed", "<未拨号>");
         CLIENT_LANG.put("gui.rftools.dim.overworld", "主世界");
         CLIENT_LANG.put("item.other.name", "别的模组 %s");
+        CLIENT_LANG.put("tile.chest.name", "箱子");
     }
 
     // What Minecraft does: a key without translation is formatted itself (Locale.formatMessage)
@@ -231,5 +232,16 @@ class LocTextTest {
     void strayControlCharactersAreRemoved() {
         assertEquals("ab", LocText.decode("a" + LocText.OR + "b", CLIENT));
         assertEquals("abc", LocText.decode("a" + LocText.SEP + "b" + LocText.END + "c", CLIENT));
+    }
+
+    @Test
+    void nameWithFallbackCanBeAKeyOfAnyMod() {
+        // Names of blocks (BlockNames.encode): the key of the block with the English name of the server
+        formatCalls[0] = 0;
+        assertEquals("箱子", LocText.decode(LocText.orElse("tile.chest.name", "Chest"), CLIENT));
+        assertEquals("Mystery Box", LocText.decode(LocText.orElse("tile.mystery.name", "Mystery Box"), CLIENT));
+        // Arguments are not passed to a name
+        assertEquals("别的模组 %s", LocText.decode(LocText.START + "item.other.name" + LocText.OR + "x" + LocText.SEP + "%999999999s" + LocText.END, CLIENT).replace("Format error: ", ""));
+        assertEquals(2, formatCalls[0]);
     }
 }

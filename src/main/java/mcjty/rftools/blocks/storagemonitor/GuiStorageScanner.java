@@ -483,7 +483,7 @@ public class GuiStorageScanner extends GenericGuiContainer<StorageScannerTileEnt
         storageList.removeChildren();
         addStorageLine(null, I18n.format("gui.rftools.all_routable"), false);
         for (PacketReturnInventoryInfo.InventoryInfo c : fromServer_inventories) {
-            String displayName = c.getName();
+            String displayName = GuiLoc.decode(c.getName());
             boolean routable = c.isRoutable();
             addStorageLine(c, displayName, routable);
         }

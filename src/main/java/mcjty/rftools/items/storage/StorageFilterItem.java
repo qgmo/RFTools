@@ -102,7 +102,7 @@ public class StorageFilterItem extends GenericRFToolsItem {
                         for (int i = 0 ; i < FILTER_SLOTS ; i++) {
                             if (stacks.get(i).isEmpty()) {
                                 stacks.set(i, blockStack);
-                                playerIn.sendStatusMessage(new TextComponentTranslation("msg.rftools.added_s_to_the_filter", blockStack.getDisplayName()), false);
+                                playerIn.sendStatusMessage(new TextComponentTranslation("msg.rftools.added_s_to_the_filter", mcjty.rftools.varia.BlockNames.component(blockStack)), false);
                                 StorageFilterInventory.convertItemsToNBT(stack.getTagCompound(), stacks);
                                 break;
                             }

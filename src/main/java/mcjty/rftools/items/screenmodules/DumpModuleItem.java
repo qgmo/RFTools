@@ -104,7 +104,7 @@ public class DumpModuleItem extends GenericRFToolsItem implements IModuleProvide
 
         if (RFToolsTools.hasModuleTarget(stack)) {
             BlockPos pos = RFToolsTools.getPositionFromModule(stack);
-            String monitorname = stack.getTagCompound().getString("monitorname");
+            String monitorname = GuiLoc.blockName(stack.getTagCompound().getString("monitorkey"), stack.getTagCompound().getString("monitorname"));
             list.add(I18n.format("tooltip.rftools.monitoring_s_at_s", monitorname, BlockPosTools.toString(pos)));
             return true;
         }
@@ -123,11 +123,13 @@ public class DumpModuleItem extends GenericRFToolsItem implements IModuleProvide
                 name = BlockTools.getReadableName(world, pos);
             }
             RFToolsTools.setPositionInModule(stack, world.provider.getDimension(), pos, name);
+            stack.getTagCompound().setString("monitorkey", mcjty.rftools.varia.BlockNames.key(world, pos));
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.storage_module_is_set_to_block_s", name);
             }
         } else {
             RFToolsTools.clearPositionInModule(stack);
+            stack.getTagCompound().removeTag("monitorkey");
             if (world.isRemote) {
                 Msg.message(player, "msg.rftools.storage_module_is_cleared");
             }

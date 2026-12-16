@@ -176,7 +176,8 @@ public class ScreenModuleGuiBuilder implements IModuleGuiBuilder {
 
     @Override
     public IModuleGuiBuilder choices(String tagname, Choice... choices) {
-        ChoiceLabel choiceLabel = new LocChoiceLabel(mc, gui)
+        // The name gives these choices their own translations (gui.rftools.choice.<tagname>.<choice>)
+        ChoiceLabel choiceLabel = new LocChoiceLabel(mc, gui).setName(tagname)
                 .setDesiredWidth(50).setDesiredHeight(14);
         Map<String, Integer> choicesMap = new HashMap<>(choices.length);
         for (int i = 0; i < choices.length; ++i) {
@@ -230,7 +231,7 @@ public class ScreenModuleGuiBuilder implements IModuleGuiBuilder {
                 int x = currentData.getInteger(tagnamePos+"x");
                 int y = currentData.getInteger(tagnamePos+"y");
                 int z = currentData.getInteger(tagnamePos+"z");
-                monitoring = currentData.getString(tagnamePos+"name");
+                monitoring = GuiLoc.blockName(currentData.getString(tagnamePos+"key"), currentData.getString(tagnamePos+"name"));
                 Block block = world.getBlockState(new BlockPos(x, y, z)).getBlock();
                 row.add(new BlockRender(mc, gui).setRenderItem(block).setDesiredWidth(20));
                 row.add(new Label(mc, gui).setText(x + "," + y + "," + z).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT).setDesiredWidth(150));

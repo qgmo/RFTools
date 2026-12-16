@@ -40,6 +40,15 @@ public class LocatorTileEntity extends GenericEnergyReceiverTileEntity implement
 
     public static final String CMD_SETTINGS = "locator.setSettings";
 
+    // The gui binds its redstone mode button to this value (without it the button did nothing and McJtyLib
+    // reported an error in chat every time the gui was opened)
+    @Override
+    public mcjty.lib.bindings.IValue<?>[] getValues() {
+        return new mcjty.lib.bindings.IValue[] {
+                new mcjty.lib.bindings.DefaultValue<>(VALUE_RSMODE, this::getRSModeInt, this::setRSModeInt),
+        };
+    }
+
     public static final Key<String> PARAM_HOSTILE_TYPE = new Key<>("hostile", Type.STRING);
     public static final Key<String> PARAM_PASSIVE_TYPE = new Key<>("passive", Type.STRING);
     public static final Key<String> PARAM_PLAYER_TYPE = new Key<>("player", Type.STRING);

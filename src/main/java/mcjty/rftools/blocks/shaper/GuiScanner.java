@@ -1,5 +1,7 @@
 package mcjty.rftools.blocks.shaper;
 
+import mcjty.rftools.client.GuiLoc;
+
 import mcjty.lib.container.GenericContainer;
 import mcjty.lib.gui.GenericGuiContainer;
 import mcjty.lib.tileentity.GenericEnergyStorageTileEntity;
@@ -103,20 +105,20 @@ public class GuiScanner extends GenericGuiContainer<ScannerTileEntity> implement
                 .setLayoutHint(5, 156, 40, 16);
         toplevel.addChild(scanButton);
 
-        toplevel.addChild(new Button(mc, this).setText("W").addButtonEvent(parent -> move(-16, 0, 0)).setLayoutHint(4, 30, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("w").addButtonEvent(parent -> move(-1, 0, 0)).setLayoutHint(20, 30, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("e").addButtonEvent(parent -> move(1, 0, 0)).setLayoutHint(45, 30, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("E").addButtonEvent(parent -> move(16, 0, 0)).setLayoutHint(61, 30, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.west16")).setTooltips(moveTip("west", 16)).addButtonEvent(parent -> move(-16, 0, 0)).setLayoutHint(4, 30, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.west")).setTooltips(moveTip("west", 1)).addButtonEvent(parent -> move(-1, 0, 0)).setLayoutHint(20, 30, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.east")).setTooltips(moveTip("east", 1)).addButtonEvent(parent -> move(1, 0, 0)).setLayoutHint(45, 30, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.east16")).setTooltips(moveTip("east", 16)).addButtonEvent(parent -> move(16, 0, 0)).setLayoutHint(61, 30, 16, 15));
 
-        toplevel.addChild(new Button(mc, this).setText("S").addButtonEvent(parent -> move(0, 0, -16)).setLayoutHint(4, 50, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("s").addButtonEvent(parent -> move(0, 0, -1)).setLayoutHint(20, 50, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("n").addButtonEvent(parent -> move(0, 0, 1)).setLayoutHint(45, 50, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("N").addButtonEvent(parent -> move(0, 0, 16)).setLayoutHint(61, 50, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.south16")).setTooltips(moveTip("south", 16)).addButtonEvent(parent -> move(0, 0, -16)).setLayoutHint(4, 50, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.south")).setTooltips(moveTip("south", 1)).addButtonEvent(parent -> move(0, 0, -1)).setLayoutHint(20, 50, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.north")).setTooltips(moveTip("north", 1)).addButtonEvent(parent -> move(0, 0, 1)).setLayoutHint(45, 50, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.north16")).setTooltips(moveTip("north", 16)).addButtonEvent(parent -> move(0, 0, 16)).setLayoutHint(61, 50, 16, 15));
 
-        toplevel.addChild(new Button(mc, this).setText("D").addButtonEvent(parent -> move(0, -16, 0)).setLayoutHint(4, 70, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("d").addButtonEvent(parent -> move(0, -1, 0)).setLayoutHint(20, 70, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("u").addButtonEvent(parent -> move(0, 1, 0)).setLayoutHint(45, 70, 16, 15));
-        toplevel.addChild(new Button(mc, this).setText("U").addButtonEvent(parent -> move(0, 16, 0)).setLayoutHint(61, 70, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.down16")).setTooltips(moveTip("down", 16)).addButtonEvent(parent -> move(0, -16, 0)).setLayoutHint(4, 70, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.down")).setTooltips(moveTip("down", 1)).addButtonEvent(parent -> move(0, -1, 0)).setLayoutHint(20, 70, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.up")).setTooltips(moveTip("up", 1)).addButtonEvent(parent -> move(0, 1, 0)).setLayoutHint(45, 70, 16, 15));
+        toplevel.addChild(new Button(mc, this).setText(I18n.format("gui.rftools.btn.up16")).setTooltips(moveTip("up", 16)).addButtonEvent(parent -> move(0, 16, 0)).setLayoutHint(61, 70, 16, 15));
 
         offsetLabel = new Label(mc, this).setText(I18n.format("gui.rftools.off_s", BlockPosTools.toString(tileEntity.getDataOffset()))).setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT);
         offsetLabel.setLayoutHint(4, 90, 80, 14);
@@ -139,7 +141,7 @@ public class GuiScanner extends GenericGuiContainer<ScannerTileEntity> implement
 
         window.action(RFToolsMessages.INSTANCE, "scan", tileEntity, ScannerTileEntity.ACTION_SCAN);
         window.bind(RFToolsMessages.INSTANCE, "redstone", tileEntity, GenericTileEntity.VALUE_RSMODE.getName());
-        window.bind(RFToolsMessages.INSTANCE, "offset", tileEntity, ScannerTileEntity.VALUE_OFFSET.getName());
+        // The offset label has no binding: it is a formatted text that is refreshed every frame
     }
 
     private ImageChoiceLabel initRedstoneMode() {
@@ -164,6 +166,10 @@ public class GuiScanner extends GenericGuiContainer<ScannerTileEntity> implement
             cnt++;
         }
         return cnt;
+    }
+
+    private static String[] moveTip(String direction, int amount) {
+        return GuiLoc.lines("gui.rftools.scanner.move_offset_s_s", I18n.format("gui.rftools.dirname." + direction), amount);
     }
 
     private void move(int x, int y, int z) {

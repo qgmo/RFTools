@@ -10,6 +10,7 @@ import mcjty.lib.gui.layout.PositionalLayout;
 import mcjty.lib.gui.widgets.*;
 import mcjty.lib.typed.TypedMap;
 import mcjty.lib.varia.RedstoneMode;
+import mcjty.rftools.client.GuiLoc;
 import mcjty.rftools.setup.CommandHandler;
 import mcjty.rftools.RFTools;
 import mcjty.rftools.setup.GuiProxy;
@@ -123,7 +124,7 @@ public class GuiLocator extends GenericGuiContainer<LocatorTileEntity> {
         toplevel.addChild(new Label(mc, this)
                 .setColor(0x993300)
                 .setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT)
-                .setText(I18n.format("gui.rftools.rf_per_scan_every_s_ticks", ScannerConfiguration.ticksPerLocatorScan))
+                .setText(I18n.format("gui.rftools.rf_per_scan_every_s_ticks", ScannerConfiguration.ticksPerLocatorScan.get()))
                 .setLayoutHint(8, 186, 156, 14));
         energyLabel = new Label(mc, this).setText("");
         energyLabel.setHorizontalAlignment(HorizontalAlignment.ALIGN_LEFT);
@@ -144,7 +145,7 @@ public class GuiLocator extends GenericGuiContainer<LocatorTileEntity> {
     private static final Map<Integer, BeaconType> COLOR_TO_TYPE = new HashMap<>();
 
     private void addBeaconSetting(Panel toplevel, ColorChoiceLabel choice, ToggleButton toggle, int y, String label) {
-        toplevel.addChild(new Label(mc, this).setText(label).setLayoutHint(new PositionalLayout.PositionalHint(8, y, 40, 14)));
+        toplevel.addChild(new Label(mc, this).setText(GuiLoc.choice(label)).setLayoutHint(new PositionalLayout.PositionalHint(8, y, 40, 14)));
         choice.setLayoutHint(new PositionalLayout.PositionalHint(50, y, 30, 14));
         for (BeaconType type : BeaconType.VALUES) {
             choice.addColors(type.getColor());
